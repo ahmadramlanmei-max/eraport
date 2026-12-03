@@ -4752,9 +4752,18 @@ function renderCatatan(container) {
 
         const areaCetak = document.getElementById('print-area');
         if (!areaCetak) throw new Error('Area cetak tidak ditemukan. Muat ulang aplikasi.');
-        areaCetak.innerHTML = daftarHTML.map((html, index) =>
-          `${index ? '<div class="raport-mass-page-break" style="display:block;height:0;page-break-before:always;break-before:page;"></div>' : ''}${html}`
-        ).join('');
+        // Watermark memakai position:fixed agar tetap muncul pada setiap halaman.
+        // Pada cetak massal, duplikasi watermark dari setiap HTML siswa akan saling
+        // menumpuk dan membuat logo tampak terlalu pekat. Pertahankan satu watermark
+        // saja; elemen fixed tersebut akan dicetak browser pada seluruh halaman.
+        const htmlMassal = daftarHTML.map((html, index) => {
+          let isi = html;
+          if (index > 0) {
+            isi = isi.replace(/<div\b(?=[^>]*\bclass=["'][^"']*\braport-watermark\b[^"']*["'])[^>]*>[\s\S]*?<\/div>/i, '');
+          }
+          return `${index ? '<div class="raport-mass-page-break" style="display:block;height:0;page-break-before:always;break-before:page;"></div>' : ''}${isi}`;
+        }).join('');
+        areaCetak.innerHTML = htmlMassal;
 
         showLoading(false);
         bukaDialogCetakRaport(areaCetak);
@@ -5601,7 +5610,7 @@ function renderCatatan(container) {
           <tbody class="raport-print-shell-body">
             <tr><td style="border:0; padding:0; vertical-align:top;">
         <div style="width:194mm; max-width:194mm; margin:0 auto; padding:0; box-sizing:border-box; position:relative;">
-          <div style="position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:92mm; height:92mm; z-index:0; opacity:0.075; pointer-events:none; display:flex; align-items:center; justify-content:center;">
+          <div class="raport-watermark" style="position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:92mm; height:92mm; z-index:0; opacity:0.075; pointer-events:none; display:flex; align-items:center; justify-content:center;">
             <img src="${logoUrl}" alt="" style="width:92mm; height:92mm; object-fit:contain; display:block;" onerror="this.style.display='none';">
           </div>
           <div style="position:relative; z-index:1;">
