@@ -857,32 +857,24 @@
       return proxy;
     })();
 
-    // Ambil data cetak reguler dari layanan data cetak.
-    // Fungsi ini hanya dipanggil untuk cetak rapor biasa, bukan cetak ulang historis.
-    async function refreshPrintDataFromFirestore(filters = {}) {
+    // Muat ulang seluruh data cetak langsung dari Google Spreadsheet melalui GAS.
+    // Filter hanya untuk dokumentasi pemanggil; pembatasan role tetap ditegakkan di doPost GAS.
+    async function refreshPrintDataFromSpreadsheet(filters = {}) {
       const token = localStorage.getItem('eraport_session_token') || '';
       if (!token) throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
       const response = await fetch(WORKER_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'getPrintData', args: [filters], token })
+        body: JSON.stringify({ action: 'getInitialData', args: [], token })
       });
       const raw = await response.text();
       let result;
       try { result = JSON.parse(raw); }
-      catch (_) { throw new Error('Respons data cetak dari server bukan JSON.'); }
+      catch (_) { throw new Error('Respons data cetak dari Google Spreadsheet bukan JSON.'); }
       if (!response.ok || !result || result.success !== true || !result.data) {
-        throw new Error((result && result.message) || 'Gagal mengambil data cetak dari Firestore.');
+        throw new Error((result && result.message) || 'Gagal mengambil data cetak dari Google Spreadsheet.');
       }
-      const d = result.data;
-      // Ganti hanya koleksi yang diperlukan untuk cetak; data input halaman lain tetap utuh.
-      ['kelas','siswa','users','kehadiran','nilaiIntra','nilaiKoko','nilaiEkstra','catatanWali','masterMapel'].forEach(k => {
-        if (Array.isArray(d[k])) state.db[k] = d[k];
-      });
-      // Identitas sekolah (Nama_Sekolah, Alamat_Sekolah, Kepala_Sekolah,
-      // NIP_Kepsek, URL_Logo, dan tanggal rapor) tetap memakai Pengaturan
-      // dari getInitialData() yang dibaca langsung dari Google Spreadsheet.
-      // Jangan menimpanya dengan snapshot Firestore yang mungkin belum sinkron.
+      state.db = result.data;
       return true;
     }
 
@@ -3899,7 +3891,7 @@
 
     
     // Mengurutkan salinan daftar siswa berdasarkan Nama_Lengkap (A-Z),
-    // tanpa mengubah urutan atau isi data asli di Firestore.
+    // tanpa mengubah urutan atau isi data asli di Google Spreadsheet.
     function urutkanSiswaAbjad(daftar) {
       return (Array.isArray(daftar) ? daftar : []).slice().sort((a, b) =>
         String(a && a.Nama_Lengkap || '').trim().localeCompare(
@@ -4839,7 +4831,7 @@ function renderCatatan(container) {
     }
 
     async function cetakLegerSiswa(nisn, opsiCetak = {}) {
-      try { await refreshPrintDataFromFirestore({ nisn: String(nisn) }); }
+      try { await refreshPrintDataFromSpreadsheet({ nisn: String(nisn) }); }
       catch (error) { showToast('Data cetak reguler gagal dimuat: ' + (error.message || error), true); return; }
       const s = (state.db.siswa || []).find(x => String(x.NISN) === String(nisn));
       if (!s) return showToast('Data siswa tidak ditemukan.', true);
@@ -4970,8 +4962,8 @@ function renderCatatan(container) {
     }
 
     async function cetakLegerKelas(kelasVal) {
-      try { await refreshPrintDataFromFirestore({ kelasId: String(kelasVal) }); }
-      catch (error) { showToast('Data cetak gagal dimuat dari Firestore: ' + (error.message || error), true); return; }
+      try { await refreshPrintDataFromSpreadsheet({ kelasId: String(kelasVal) }); }
+      catch (error) { showToast('Data cetak gagal dimuat dari Google Spreadsheet: ' + (error.message || error), true); return; }
       if (!kelasVal || kelasVal === 'all') {
         return showToast('Silakan pilih satu kelas terlebih dahulu untuk mencetak leger per kelas.', true);
       }
@@ -5069,8 +5061,8 @@ function renderCatatan(container) {
     }
 
     async function cetakSampul(nisn, opsiCetak = {}) {
-      try { await refreshPrintDataFromFirestore({ nisn: String(nisn) }); }
-      catch (error) { showToast('Data cetak gagal dimuat dari Firestore: ' + (error.message || error), true); return; }
+      try { await refreshPrintDataFromSpreadsheet({ nisn: String(nisn) }); }
+      catch (error) { showToast('Data cetak gagal dimuat dari Google Spreadsheet: ' + (error.message || error), true); return; }
       const s = state.db.siswa.find(x => x.NISN == nisn), p = state.db.pengaturan || {};
       const nipKepsek = p.NIP_Kepsek && p.NIP_Kepsek !== '-' ? `NIP. ${p.NIP_Kepsek}` : '';
       
@@ -5250,13 +5242,13 @@ function renderCatatan(container) {
       }
 
       if (!dataHistoris) {
-        try { await refreshPrintDataFromFirestore({ nisn: String(nisn) }); }
-        catch (error) { showToast('Data cetak gagal dimuat dari Firestore: ' + (error.message || error), true); return; }
+        try { await refreshPrintDataFromSpreadsheet({ nisn: String(nisn) }); }
+        catch (error) { showToast('Data cetak gagal dimuat dari Google Spreadsheet: ' + (error.message || error), true); return; }
       }
       const printDb = dataHistoris ? {
         ...state.db,
         // Semua data yang menentukan isi rapor arsip diprioritaskan dari
-        // Spreadsheet melalui getDataCetakRaportHistoris(), bukan Firebase.
+        // Spreadsheet melalui getDataCetakRaportHistoris(), bukan Google Spreadsheet.
         pengaturan: dataHistoris.pengaturan || {},
         users: dataHistoris.users || [],
         masterMapel: dataHistoris.masterMapel || [],
