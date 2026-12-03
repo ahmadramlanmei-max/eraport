@@ -3020,8 +3020,11 @@
             <div class="flex-1 min-w-[220px]"><label class="font-bold text-slate-700 block mb-1.5">Tema Projek:</label><input type="text" id="input-tema" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-medium" placeholder="Terisi dari pemetaan Admin"></div>
           </div>
           <div class="px-5 py-3 bg-white border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
-            <div class="text-xs text-slate-500">Tentukan capaian tiap subdimensi untuk setiap siswa. Rumusan deskripsi akan terisi otomatis sesuai tingkat capaian.</div>
-            <button type="button" onclick="lihatAlurPerkembanganKoko()" class="bg-violet-100 text-violet-800 hover:bg-violet-200 rounded-lg px-4 py-2 text-xs font-extrabold"><i class="fas fa-book-open mr-2"></i>Alur Perkembangan</button>
+            <div class="text-xs text-slate-500">Tentukan capaian setiap subdimensi. Catatan Proses akan disusun otomatis dari tingkat capaian dan tetap dapat disunting oleh guru.</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="generateCatatanProsesKokoSemua()" class="bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg px-4 py-2 text-xs font-extrabold shadow-sm"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generate Otomatis Catatan Proses</button>
+              <button type="button" onclick="lihatAlurPerkembanganKoko()" class="bg-violet-100 text-violet-800 hover:bg-violet-200 rounded-lg px-4 py-2 text-xs font-extrabold"><i class="fas fa-book-open mr-2"></i>Alur Perkembangan</button>
+            </div>
           </div>
           <div class="overflow-x-auto">
              <table class="w-full text-sm text-left min-w-max">
@@ -3107,6 +3110,173 @@
       terapkanFilterKelompokP5();
     }
 
+    // Menyusun daftar nama subdimensi agar kalimat otomatis tetap alami.
+    function gabungDaftarSubdimensiKoko(daftar) {
+      const item = [...new Set((daftar || []).map(x => String(x || '').trim()).filter(Boolean))];
+      if (item.length <= 1) return item[0] || '';
+      if (item.length === 2) return item[0] + ' dan ' + item[1];
+      return item.slice(0, -1).join(', ') + ', dan ' + item[item.length - 1];
+    }
+
+    // Catatan Proses disusun dari capaian subdimensi yang benar-benar dipilih.
+    // Fungsi tidak membuat catatan bila masih ada tingkat capaian yang kosong.
+    function buatCatatanProsesKokoOtomatis(tr) {
+      if (!tr) return {ready:false, text:''};
+      const inputs = Array.from(tr.querySelectorAll('.val-subdim'));
+      if (!inputs.length) return {ready:false, text:''};
+
+      const pilihan = inputs.map(el => ({
+        Dimensi: normalisasiDimensiProfilFront(el.dataset.dimensi || ''),
+        Subdimensi: String(el.dataset.subdimensi || '').trim(),
+        Capaian: String(el.value || '').trim()
+      }));
+
+      if (pilihan.some(x =>
+        !x.Dimensi || !x.Subdimensi ||
+        !['Berkembang','Cakap','Mahir'].includes(x.Capaian)
+      )) return {ready:false, text:''};
+
+      const kelompok = new Map();
+      pilihan.forEach(x => {
+        if (!kelompok.has(x.Dimensi)) {
+          kelompok.set(x.Dimensi, {Mahir:[], Cakap:[], Berkembang:[]});
+        }
+        kelompok.get(x.Dimensi)[x.Capaian].push(x.Subdimensi);
+      });
+
+      const nama = String(
+        tr.querySelector('.nama-siswa-koko')?.textContent ||
+        tr.querySelector('td:nth-child(2)')?.textContent || 'peserta didik'
+      ).trim();
+      const tema = String(document.getElementById('input-tema')?.value || '').trim();
+      const ta = String(state.filter.ta || '').trim();
+      const sm = String(state.filter.sm || '').trim();
+      const periode = [sm ? 'semester ' + sm : '', ta ? 'tahun ajaran ' + ta : '']
+        .filter(Boolean).join(' ');
+
+      const uraian = [];
+      kelompok.forEach((capaian, dimensi) => {
+        const bagian = [];
+        if (capaian.Mahir.length) {
+          bagian.push('capaian Mahir pada subdimensi ' + gabungDaftarSubdimensiKoko(capaian.Mahir));
+        }
+        if (capaian.Cakap.length) {
+          bagian.push('capaian Cakap pada subdimensi ' + gabungDaftarSubdimensiKoko(capaian.Cakap));
+        }
+        if (capaian.Berkembang.length) {
+          bagian.push(
+            'aspek yang terus dikembangkan pada tingkat Berkembang, yaitu subdimensi ' +
+            gabungDaftarSubdimensiKoko(capaian.Berkembang)
+          );
+        }
+        uraian.push(
+          'Pada dimensi ' + dimensi + ', Ananda menunjukkan ' +
+          bagian.join('; ') + '.'
+        );
+      });
+
+      const pembuka = 'Ananda ' + nama +
+        (periode ? ' pada ' + periode : '') +
+        ' mengikuti kegiatan kokurikuler' +
+        (tema ? ' bertema "' + tema + '"' : '') + '.';
+      return {ready:true, text:[pembuka, ...uraian].join(' ')};
+    }
+
+    function tandaiCatatanProsesManual(textarea) {
+      if (!textarea) return;
+      const isi = String(textarea.value || '').trim();
+      const otomatis = String(textarea.dataset.catatanGenerated || '').trim();
+      textarea.dataset.catatanManual = isi && isi !== otomatis ? '1' : '0';
+    }
+
+    // Perubahan capaian memperbarui catatan otomatis. Catatan yang sudah
+    // disunting guru tidak ditimpa kecuali guru menekan tombol Generate.
+    function perbaruiCatatanProsesOtomatisKoko(tr, paksa) {
+      const textarea = tr && tr.querySelector('.val-catatan-proses');
+      if (!textarea) return false;
+
+      const isiSaatIni = String(textarea.value || '').trim();
+      const teksOtomatisLama = String(textarea.dataset.catatanGenerated || '').trim();
+      const sudahDisunting = textarea.dataset.catatanManual === '1' &&
+        isiSaatIni !== teksOtomatisLama;
+      if (!paksa && sudahDisunting) return false;
+
+      const hasil = buatCatatanProsesKokoOtomatis(tr);
+      if (!hasil.ready) {
+        if (isiSaatIni && isiSaatIni === teksOtomatisLama) {
+          textarea.value = '';
+          textarea.dataset.catatanGenerated = '';
+          textarea.dataset.catatanManual = '0';
+        }
+        return false;
+      }
+
+      textarea.value = hasil.text;
+      textarea.dataset.catatanGenerated = hasil.text;
+      textarea.dataset.catatanManual = '0';
+      return true;
+    }
+
+    // Saat form dibuka, isi otomatis untuk siswa yang nilai subdimensinya
+    // sudah lengkap. Catatan lama yang berbeda tetap dianggap tulisan guru.
+    function inisialisasiCatatanProsesKoko() {
+      document.querySelectorAll('#tbl-nilai-koko tr[data-nisn]').forEach(tr => {
+        const textarea = tr.querySelector('.val-catatan-proses');
+        if (!textarea) return;
+        const isiLama = String(textarea.value || '').trim();
+        const hasil = buatCatatanProsesKokoOtomatis(tr);
+
+        if (!isiLama) {
+          textarea.dataset.catatanManual = '0';
+          perbaruiCatatanProsesOtomatisKoko(tr, true);
+        } else if (hasil.ready && isiLama === hasil.text) {
+          textarea.dataset.catatanGenerated = hasil.text;
+          textarea.dataset.catatanManual = '0';
+        } else {
+          textarea.dataset.catatanGenerated = '';
+          textarea.dataset.catatanManual = '1';
+        }
+      });
+    }
+
+    // Tombol massal seperti "Generate Otomatis dari Nilai Kokurikuler"
+    // pada e-Rapor: menghasilkan catatan per siswa tanpa mengirim nilai ke server.
+    async function generateCatatanProsesKokoSemua() {
+      const baris = Array.from(document.querySelectorAll('#tbl-nilai-koko tr[data-nisn]'));
+      if (!baris.length) return showToast('Pilih kelompok kokurikuler terlebih dahulu.', true);
+
+      const siap = baris.filter(tr => buatCatatanProsesKokoOtomatis(tr).ready);
+      const belum = baris.length - siap.length;
+      if (!siap.length) {
+        return showToast('Pilih tingkat capaian seluruh subdimensi terlebih dahulu agar catatan dapat dibuat.', true);
+      }
+
+      const catatanManual = siap.filter(tr => {
+        const el = tr.querySelector('.val-catatan-proses');
+        const isi = String(el?.value || '').trim();
+        const otomatis = String(el?.dataset.catatanGenerated || '').trim();
+        return isi && (el?.dataset.catatanManual === '1' || isi !== otomatis);
+      }).length;
+
+      if (catatanManual) {
+        const lanjut = await appConfirm(
+          'Ada ' + catatanManual + ' catatan yang sudah disunting. Generate akan mengganti catatan tersebut dengan hasil otomatis. Lanjutkan?',
+          {title:'Generate Catatan Proses', danger:false}
+        );
+        if (!lanjut) return;
+      }
+
+      let berhasil = 0;
+      siap.forEach(tr => {
+        if (perbaruiCatatanProsesOtomatisKoko(tr, true)) berhasil++;
+      });
+
+      const pesan = berhasil + ' catatan proses berhasil dibuat otomatis.' +
+        (belum ? ' ' + belum + ' siswa belum lengkap capaian subdimensinya.' : '') +
+        ' Periksa dan sunting catatan sebelum menyimpan nilai.';
+      showToast(pesan, belum > 0);
+    }
+
     function perbaruiDeskripsiSubdimensi(select) {
       const td = select && select.closest('td');
       if (!td) return;
@@ -3119,6 +3289,7 @@
         target.textContent = level && data ? data[level] : 'Pilih tingkat capaian untuk memunculkan rumusan otomatis.';
         target.className = 'subdim-descriptor text-[11px] leading-4 mt-2 text-slate-600 whitespace-normal';
       }
+      perbaruiCatatanProsesOtomatisKoko(select.closest('tr'), false);
     }
 
     function terapkanFilterKelompokP5() {
@@ -3183,7 +3354,7 @@
         <th rowspan="2" class="py-3 px-3 text-center align-middle sticky left-0 bg-slate-100 z-10">No</th>
         <th rowspan="2" class="py-3 px-3 min-w-[190px] align-middle sticky left-10 bg-slate-100 z-10">Nama Siswa</th>
         ${byDimension.map(x => `<th colspan="${x.Subdimensi.length}" class="py-3 px-3 text-center border-l border-slate-200">${escapeHtml(x.Dimensi)}</th>`).join('')}
-        <th rowspan="2" class="py-3 px-3 min-w-[230px] align-middle">Catatan Proses (opsional)</th>
+        <th rowspan="2" class="py-3 px-3 min-w-[260px] align-middle">Catatan Proses (otomatis, dapat diedit)</th>
       </tr><tr>
         ${byDimension.map(x => x.Subdimensi.map(s => `<th class="py-2 px-3 min-w-[230px] border-l border-slate-200 text-center normal-case">${escapeHtml(s.Nama)}</th>`).join('')).join('')}
       </tr>`;
@@ -3227,9 +3398,10 @@
           <td class="p-3 text-center font-bold text-slate-500">${i+1}</td>
           <td class="p-3 font-bold text-slate-800 min-w-[190px]"><span class="nama-siswa-koko">${escapeHtml(s.Nama_Lengkap)}</span>${legacyNotice}</td>
           ${cells}
-          <td class="p-2 min-w-[230px]"><textarea class="val-catatan-proses w-full border border-slate-300 rounded-lg p-2 text-xs" rows="3" placeholder="Catatan proses kegiatan...">${escapeHtml(note)}</textarea></td>
+          <td class="p-2 min-w-[260px]"><textarea class="val-catatan-proses w-full border border-slate-300 rounded-lg p-2 text-xs leading-5" rows="4" placeholder="Catatan proses akan dibuat otomatis setelah seluruh capaian dipilih. Guru dapat menyuntingnya." oninput="tandaiCatatanProsesManual(this)" data-catatan-generated="" data-catatan-manual="0">${escapeHtml(note)}</textarea><div class="text-[10px] text-slate-500 mt-1">Otomatis dari capaian · dapat diedit</div></td>
         </tr>`;
       }).join('') || `<tr><td colspan="${subdimensi.length+3}" class="p-6 text-center text-slate-400">Tidak ada anggota pada kelompok ini.</td></tr>`;
+      inisialisasiCatatanProsesKoko();
     }
 
     function lihatAlurPerkembanganKoko() {
