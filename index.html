@@ -5082,9 +5082,16 @@ function renderCatatan(container) {
       const nKoko = Array.from(kelompokKoko.values()).map(item => {
         const counts = {Berkembang:0,Cakap:0,Mahir:0};
         item._Rincian.forEach(r => { if (counts[r.Capaian] !== undefined) counts[r.Capaian]++; });
-        item.Capaian = item._Rincian.some(r => r.Capaian)
-          ? `Berkembang: ${counts.Berkembang}; Cakap: ${counts.Cakap}; Mahir: ${counts.Mahir}`
+
+        // Hanya tampilkan tingkat capaian yang benar-benar memiliki jumlah.
+        // Kategori bernilai nol tidak perlu memenuhi ruang pada kolom rapor.
+        const capaianAktif = ['Berkembang','Cakap','Mahir']
+          .filter(level => counts[level] > 0)
+          .map(level => `${level}: ${counts[level]}`);
+        item.Capaian = capaianAktif.length
+          ? capaianAktif.join('; ')
           : [...new Set(item._CapaianLama)].join('; ') || '-';
+
         const byDimensi = [];
         item._Rincian.forEach(r => {
           const d = r.Dimensi || 'Capaian';
@@ -5096,7 +5103,70 @@ function renderCatatan(container) {
           if (statement && !group.Baris.includes(statement)) group.Baris.push(statement);
         });
         const detail = byDimensi.map(x => `${x.Dimensi}: ${x.Baris.join('; ')}`).join('\n');
-        const notes = item._Catatan.length ? `Catatan proses: ${item._Catatan.join('; ')}` : '';
+
+        // Catatan otomatis lama memuat ulang semua uraian subdimensi.
+        // Cocokkan dengan pola yang dibangkitkan aplikasi agar catatan manual
+        // dari guru tetap dipertahankan dan hanya catatan otomatis yang diringkas.
+        const kelompokCatatanOtomatis = new Map();
+        item._Rincian.forEach(r => {
+          if (!['Berkembang','Cakap','Mahir'].includes(r.Capaian)) return;
+          const dim = r.Dimensi || 'Capaian';
+          if (!kelompokCatatanOtomatis.has(dim)) {
+            kelompokCatatanOtomatis.set(dim, {Mahir:[], Cakap:[], Berkembang:[]});
+          }
+          kelompokCatatanOtomatis.get(dim)[r.Capaian].push(r.Subdimensi);
+        });
+        const uraianCatatanOtomatis = [];
+        kelompokCatatanOtomatis.forEach((capaian, dimensi) => {
+          const bagian = [];
+          if (capaian.Mahir.length) {
+            bagian.push('capaian Mahir pada subdimensi ' + gabungDaftarSubdimensiKoko(capaian.Mahir));
+          }
+          if (capaian.Cakap.length) {
+            bagian.push('capaian Cakap pada subdimensi ' + gabungDaftarSubdimensiKoko(capaian.Cakap));
+          }
+          if (capaian.Berkembang.length) {
+            bagian.push('aspek yang terus dikembangkan pada tingkat Berkembang, yaitu subdimensi ' +
+              gabungDaftarSubdimensiKoko(capaian.Berkembang));
+          }
+          uraianCatatanOtomatis.push(
+            'Pada dimensi ' + dimensi + ', Ananda menunjukkan ' + bagian.join('; ') + '.'
+          );
+        });
+        const periodeCatatanOtomatis = [
+          printFilter.sm ? 'semester ' + printFilter.sm : '',
+          printFilter.ta ? 'tahun ajaran ' + printFilter.ta : ''
+        ].filter(Boolean).join(' ');
+        const pembukaCatatanOtomatis = 'Ananda ' +
+          String(s.Nama_Lengkap || 'peserta didik').trim() +
+          (periodeCatatanOtomatis ? ' pada ' + periodeCatatanOtomatis : '') +
+          ' mengikuti kegiatan kokurikuler' +
+          (item.Tema_Projek ? ' bertema "' + item.Tema_Projek + '"' : '') + '.';
+        const catatanOtomatisUtuh = [pembukaCatatanOtomatis, ...uraianCatatanOtomatis].join(' ');
+        const normCatatan = value => String(value || '').replace(/\s+/g, ' ').trim();
+        // Urutan kalimat dimensi dapat berbeda dari urutan subdimensi pada
+        // sheet. Bandingkan kumpulan kalimatnya tanpa bergantung pada urutan.
+        const normRangkaianKalimat = value => String(value || '')
+          .split(/(?<=\.)\s+/)
+          .map(normCatatan)
+          .filter(Boolean)
+          .sort()
+          .join(' | ');
+        const ringkasanCatatanOtomatis = 'Ananda mengikuti kegiatan kokurikuler' +
+          (item.Tema_Projek ? ' bertema "' + item.Tema_Projek + '"' : '') +
+          (item.Dimensi.length
+            ? ' dengan capaian pada dimensi ' + gabungDaftarSubdimensiKoko(item.Dimensi)
+            : '') + '.';
+        const catatanTampil = item._Catatan.map(catatan => {
+          const isi = String(catatan || '').trim();
+          return isi && normRangkaianKalimat(isi) === normRangkaianKalimat(catatanOtomatisUtuh)
+            ? ringkasanCatatanOtomatis
+            : isi;
+        }).filter(Boolean);
+        const notes = catatanTampil.length
+          ? `Catatan proses: ${[...new Set(catatanTampil)].join('; ')}`
+          : '';
+
         item.Deskripsi = [detail, notes].filter(Boolean).join('\n');
         delete item._Rincian; delete item._Catatan; delete item._CapaianLama;
         return item;
