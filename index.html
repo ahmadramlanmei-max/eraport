@@ -590,9 +590,467 @@
       #print-area.leger-print table { width:100% !important; min-width:0 !important; max-width:100% !important; }
     }
 
+  
+
+    /* ============================================================
+       MODERN ACADEMIC UI — BLUE EDITION
+       Lapisan visual untuk seluruh area aplikasi setelah login.
+       Tidak mengubah data, hak akses, atau fungsi JavaScript.
+       ============================================================ */
+    :root {
+      --ui-blue-950: #10264b;
+      --ui-blue-900: #153766;
+      --ui-blue-800: #1d4ed8;
+      --ui-blue-700: #1f5fd1;
+      --ui-blue-600: #2563eb;
+      --ui-blue-100: #dbeafe;
+      --ui-ink: #172b4d;
+      --ui-muted: #64748b;
+      --ui-line: #e4ebf5;
+      --ui-canvas: #f4f7fc;
+      --ui-card-shadow: 0 8px 24px rgba(15, 35, 75, .055);
+      --ui-card-shadow-hover: 0 16px 34px rgba(15, 35, 75, .10);
+    }
+
+    body.app-body {
+      color: var(--ui-ink);
+      background: var(--ui-canvas);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #main-app.app-shell {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 540px;
+      background: var(--ui-canvas);
+    }
+
+    #sidebar.app-sidebar {
+      background: linear-gradient(180deg, #10264b 0%, #10213f 52%, #0c1b34 100%);
+      border-right: 1px solid rgba(191, 219, 254, .10);
+      box-shadow: 14px 0 38px rgba(15, 35, 75, .10);
+    }
+
+    #sidebar .app-sidebar-brand {
+      min-height: 88px;
+      background: linear-gradient(135deg, rgba(7, 22, 48, .98), rgba(18, 49, 92, .96));
+      border-bottom-color: rgba(191, 219, 254, .12);
+    }
+
+    #sidebar .app-sidebar-brand .w-10.h-10 {
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, .30);
+    }
+
+    #sidebar .app-sidebar-nav {
+      padding: 22px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, .35) transparent;
+    }
+
+    #main-nav > p {
+      color: #8198bb;
+      font-size: 10px;
+      letter-spacing: .14em;
+      padding-left: 13px;
+    }
+
+    #main-nav .nav-btn {
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: #c5d2e6;
+      font-size: 13px;
+      letter-spacing: .005em;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    #main-nav .nav-btn:hover {
+      color: #fff;
+      background: rgba(148, 163, 184, .12);
+      border-color: rgba(191, 219, 254, .10);
+      transform: translateX(2px);
+    }
+
+    #main-nav .nav-btn[class*="bg-blue-600"] {
+      color: #fff !important;
+      background: linear-gradient(110deg, #2874ed, #245bd2) !important;
+      border-color: rgba(191, 219, 254, .20) !important;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, .24);
+    }
+
+    #main-nav .nav-btn[class*="bg-blue-600"] i { color: #fff !important; }
+
+    #sidebar .app-sidebar-brand p#user-info {
+      color: #93c5fd;
+      letter-spacing: .10em;
+    }
+
+    #sidebar > div:last-child {
+      background: rgba(5, 17, 37, .62);
+      border-top-color: rgba(191, 219, 254, .12);
+    }
+
+    .app-main {
+      min-width: 0;
+      min-height: 0;
+      background: var(--ui-canvas);
+    }
+
+    .app-topbar {
+      position: relative;
+      min-height: 76px;
+      padding: 14px clamp(16px, 2.4vw, 34px);
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid var(--ui-line);
+      box-shadow: 0 4px 18px rgba(15, 35, 75, .035);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .app-page-title {
+      color: var(--ui-ink);
+      font-size: clamp(19px, 1.7vw, 25px);
+      font-weight: 800;
+      letter-spacing: -.035em;
+    }
+
+    .app-topbar-actions { gap: 10px; }
+
+    .app-period-filter {
+      min-height: 42px;
+      border-radius: 13px;
+      background: #f1f6ff;
+      border-color: #dce8fb;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .app-period-filter select {
+      max-width: 150px;
+      min-width: 0;
+      padding: 4px 2px;
+      color: #194b99;
+      font-weight: 750;
+      border: 0;
+      background: transparent;
+    }
+
+    .app-refresh-btn {
+      min-height: 42px;
+      border-radius: 13px;
+      border-color: #d7e5fa;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, .06);
+    }
+
+    .app-refresh-btn:hover {
+      background: #eff6ff;
+      box-shadow: 0 7px 16px rgba(37, 99, 235, .12);
+    }
+
+    #offline-badge { min-height: 40px; border-radius: 12px; }
+
+    .app-content {
+      min-width: 0;
+      min-height: 0;
+      padding: clamp(16px, 2.2vw, 32px) !important;
+      background:
+        radial-gradient(circle at 92% 3%, rgba(219, 234, 254, .42), transparent 28rem),
+        linear-gradient(180deg, #f7f9fd 0%, #f3f6fb 100%);
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #c4d1e3 transparent;
+    }
+
+    #content-area .fade-in { animation: uiFadeIn .28s ease both; }
+    @keyframes uiFadeIn {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dashboard-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 164px;
+      padding: clamp(22px, 3vw, 34px);
+      overflow: hidden;
+      border: 1px solid rgba(191, 219, 254, .42);
+      border-radius: 24px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(147, 197, 253, .30), transparent 17rem),
+        linear-gradient(115deg, #163b75 0%, #1d58b4 55%, #2d73dc 100%);
+      box-shadow: 0 16px 34px rgba(28, 78, 150, .18);
+    }
+
+    .dashboard-hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: 8%;
+      top: -175px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgba(255,255,255,.035), 0 0 0 58px rgba(255,255,255,.025);
+      pointer-events: none;
+    }
+
+    .dashboard-hero-copy { position: relative; z-index: 1; min-width: 0; }
+    .dashboard-hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 10px;
+      color: #dbeafe;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+    .dashboard-hero h2 {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(22px, 2.4vw, 30px);
+      line-height: 1.2;
+      font-weight: 850;
+      letter-spacing: -.035em;
+      overflow-wrap: anywhere;
+    }
+    .dashboard-hero p { margin: 8px 0 0; color: #dbeafe; font-size: 13px; line-height: 1.6; }
+    .dashboard-hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; color: #eff6ff; font-size: 11px; font-weight: 650; }
+    .dashboard-hero-meta span { display: inline-flex; align-items: center; }
+    .dashboard-hero-symbol {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex: 0 0 104px;
+      width: 104px;
+      height: 104px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,.30);
+      border-radius: 30px;
+      color: #fff;
+      background: rgba(255,255,255,.13);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 14px 28px rgba(6, 28, 67, .16);
+      backdrop-filter: blur(8px);
+      font-size: 42px;
+      transform: rotate(4deg);
+    }
+
+    /* Kartu ringkasan dan panel pada semua menu */
+    #content-area > .grid:first-child > div,
+    #content-area > div.bg-white.rounded-2xl,
+    #content-area .dashboard-hero + .grid > div,
+    #content-area .bg-white.rounded-2xl.border,
+    #content-area .bg-white.rounded-2xl.shadow-sm.border {
+      border-color: var(--ui-line) !important;
+      box-shadow: var(--ui-card-shadow);
+    }
+
+    #content-area > .grid:first-child > div,
+    #content-area .dashboard-hero + .grid > div {
+      border-radius: 18px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    #content-area > .grid:first-child > div:hover,
+    #content-area .dashboard-hero + .grid > div:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--ui-card-shadow-hover);
+    }
+
+    #content-area .kartu-siswa-cetak {
+      border-color: var(--ui-line);
+      border-radius: 18px;
+      box-shadow: var(--ui-card-shadow);
+    }
+    #content-area .kartu-siswa-cetak:hover { box-shadow: var(--ui-card-shadow-hover); }
+
+    /* Tabel lebih bersih dan tetap dapat digeser horizontal di perangkat kecil */
+    #content-area table {
+      color: #263750;
+      border-color: var(--ui-line);
+    }
+    #content-area table thead th {
+      color: #456080;
+      background: #f0f5fc;
+      border-color: #e2eaf5;
+      font-size: 10px;
+      letter-spacing: .075em;
+      line-height: 1.45;
+    }
+    #content-area table tbody td {
+      border-color: #edf1f7;
+      line-height: 1.5;
+    }
+    #content-area table tbody tr { transition: background-color .16s ease; }
+    #content-area .overflow-x-auto {
+      max-width: 100%;
+      scrollbar-width: thin;
+      scrollbar-color: #b9c9df #f1f5f9;
+    }
+
+    /* Form, filter, dan tombol seragam pada setiap halaman */
+    #content-area input:not([type="checkbox"]):not([type="radio"]),
+    #content-area select,
+    #content-area textarea,
+    #modal-siswa input,
+    #modal-siswa select,
+    #modal-siswa textarea {
+      border-color: #d7e1ee;
+      border-radius: 11px;
+      color: #1e293b;
+      transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+    }
+
+    #content-area input:not([type="checkbox"]):not([type="radio"]):focus,
+    #content-area select:focus,
+    #content-area textarea:focus,
+    #modal-siswa input:focus,
+    #modal-siswa select:focus,
+    #modal-siswa textarea:focus {
+      border-color: #6da5f5 !important;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .13);
+    }
+
+    #content-area button,
+    #modal-siswa button {
+      border-radius: 11px;
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #content-area button:active,
+    #modal-siswa button:active { transform: translateY(1px); }
+    #content-area button:focus-visible,
+    #modal-siswa button:focus-visible,
+    #sidebar button:focus-visible,
+    .app-topbar button:focus-visible {
+      outline: 3px solid rgba(59, 130, 246, .30);
+      outline-offset: 2px;
+    }
+
+    #content-area label,
+    #modal-siswa label { color: #40536e; }
+
+    #content-area .tab-btn { min-height: 44px; border-radius: 10px 10px 0 0; }
+    #content-area .tab-btn.active { color: #1d5fc5; border-bottom-color: #2563eb; }
+
+    #modal-siswa > div {
+      border: 1px solid #e5edf7;
+      border-radius: 22px;
+      box-shadow: 0 28px 80px rgba(10, 30, 65, .22);
+    }
+    #modal-siswa > div > div:first-child { background: #fbfdff; }
+
+    #loading-screen > div {
+      border: 1px solid #e4ebf5;
+      border-radius: 20px;
+      box-shadow: 0 24px 70px rgba(15, 35, 75, .20);
+    }
+
+    /* Area toast dan dialog sudah memiliki struktur sendiri; selaraskan aksen biru */
+    .app-dialog-card { border-color: #e2eaf5; }
+    .app-dialog-card .app-dialog-btn { min-height: 42px; }
+    #toast-content { border: 1px solid rgba(255,255,255,.12); }
+
+    @media (min-width: 768px) {
+      #sidebar.app-sidebar {
+        position: relative;
+        width: 17.25rem;
+        max-width: 17.25rem;
+        flex: 0 0 17.25rem;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      #main-app.app-shell { min-height: 100dvh; }
+      #sidebar.app-sidebar {
+        position: fixed !important;
+        inset: 0 auto 0 0;
+        width: min(86vw, 320px) !important;
+        max-width: 320px;
+        height: 100vh !important;
+        height: 100dvh !important;
+        z-index: 45;
+        border-radius: 0 20px 20px 0;
+      }
+      #sidebar-overlay { z-index: 40; }
+      .app-topbar {
+        min-height: 0;
+        padding: 11px 13px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+      .app-topbar-title-group { flex: 1 1 auto; min-width: 0; gap: 9px; }
+      .app-page-title { font-size: 19px; }
+      .app-topbar-actions {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .app-period-filter {
+        display: flex !important;
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: flex-start;
+        padding: 5px 8px;
+        gap: 5px;
+      }
+      .app-period-filter select { flex: 1 1 0; width: 50%; max-width: none; font-size: 11px; }
+      .app-period-filter > span { color: #b8c9e2; }
+      .app-period-filter > i { font-size: 12px; }
+      .app-refresh-btn { flex: 0 0 auto; padding: 8px 12px; min-width: 42px; justify-content: center; }
+      #offline-badge { padding: 8px 10px; }
+      .app-content { padding: 14px !important; }
+      .dashboard-hero { min-height: 0; padding: 22px 19px; border-radius: 20px; }
+      .dashboard-hero-symbol { flex-basis: 72px; width: 72px; height: 72px; border-radius: 22px; font-size: 30px; }
+      .dashboard-hero-meta { gap: 7px 12px; font-size: 10px; }
+      #content-area > .grid:first-child { gap: 12px; margin-bottom: 18px; }
+      #content-area .dashboard-hero + .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+      #content-area > .grid:first-child > div,
+      #content-area .dashboard-hero + .grid > div { padding: 17px; }
+      #content-area .bg-white.rounded-2xl.border > .p-6,
+      #content-area > div.bg-white.rounded-2xl > .p-6 { padding: 16px; }
+      #content-area .overflow-x-auto { border-radius: 12px; -webkit-overflow-scrolling: touch; }
+      #content-area .overflow-x-auto > table { min-width: 640px; }
+      #modal-siswa { align-items: flex-end; padding: 8px; }
+      #modal-siswa > div { width: 100%; max-height: calc(100dvh - 16px); border-radius: 20px 20px 14px 14px; }
+      #modal-siswa .overflow-y-auto { padding: 16px; }
+      #modal-siswa > div > div:last-child { padding: 13px 16px; }
+      #toast { left: 10px; right: 10px; bottom: 10px; }
+    }
+
+    @media (max-width: 420px) {
+      .dashboard-hero { align-items: flex-start; }
+      .dashboard-hero-symbol { display: none; }
+      .dashboard-hero h2 { font-size: 22px; }
+      .dashboard-hero-meta { flex-direction: column; }
+      #content-area > .grid:first-child { grid-template-columns: minmax(0, 1fr); }
+      #content-area .dashboard-hero + .grid { grid-template-columns: minmax(0, 1fr); }
+      .app-period-filter { gap: 3px; }
+      .app-period-filter select { font-size: 10px; }
+      .app-refresh-btn { padding-left: 10px; padding-right: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #content-area .fade-in { animation: none !important; }
+      #main-nav .nav-btn,
+      #content-area button,
+      #content-area > .grid:first-child > div { transition: none !important; }
+    }
+
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+<body class="app-body bg-slate-50 text-slate-800 font-sans antialiased">
 
   <!-- Global Loading Screen -->
   <div id="loading-screen" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex flex-col items-center justify-center z-[100] hidden transition-opacity duration-300">
@@ -673,9 +1131,9 @@
   </div>
 
   <!-- Main Application Shell -->
-  <div id="main-app" class="hidden flex h-screen overflow-hidden bg-slate-50">
-    <aside id="sidebar" class="w-72 bg-slate-900 text-slate-300 flex flex-col absolute md:relative z-40 h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl border-r border-slate-800 flex-shrink-0">
-      <div class="p-6 bg-slate-950 border-b border-slate-800/50 flex justify-between items-center relative overflow-hidden">
+  <div id="main-app" class="app-shell hidden flex h-screen overflow-hidden bg-slate-50">
+    <aside id="sidebar" class="app-sidebar w-72 bg-slate-900 text-slate-300 flex flex-col absolute md:relative z-40 h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl border-r border-slate-800 flex-shrink-0">
+      <div class="app-sidebar-brand p-6 bg-slate-950 border-b border-slate-800/50 flex justify-between items-center relative overflow-hidden">
         <div class="absolute top-0 right-0 w-24 h-24 bg-blue-600/10 rounded-full blur-2xl"></div>
         <div class="flex items-center gap-3 relative z-10">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white shadow-lg">
@@ -689,7 +1147,7 @@
         <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white relative z-10"><i class="fas fa-times text-xl"></i></button>
       </div>
       
-      <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto" id="main-nav">
+      <nav class="app-sidebar-nav flex-1 px-4 py-6 space-y-1 overflow-y-auto" id="main-nav">
         <p class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Menu Utama</p>
         <button onclick="nav('dashboard')" class="nav-btn w-full text-left py-2.5 px-3 rounded-lg hover:bg-slate-800 hover:text-white transition-all flex items-center gap-3 font-medium" data-target="dashboard"><i class="fas fa-chart-pie w-5 text-center"></i> Dashboard</button>
         <button onclick="nav('siswa')" id="menu-siswa" class="nav-btn w-full text-left py-2.5 px-3 rounded-lg hover:bg-slate-800 hover:text-white transition-all flex items-center gap-3 font-medium" data-target="siswa"><i class="fas fa-user-graduate w-5 text-center"></i> Data Siswa</button>
@@ -722,15 +1180,15 @@
 
     <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 z-30 hidden md:hidden backdrop-blur-sm transition-opacity"></div>
 
-    <main class="flex-1 flex flex-col h-screen relative w-full overflow-hidden">
-      <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 md:px-8 py-4 flex justify-between items-center z-10 shadow-sm flex-shrink-0">
-        <div class="flex items-center gap-4">
+    <main class="app-main flex-1 flex flex-col h-screen relative w-full overflow-hidden">
+      <header class="app-topbar bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 md:px-8 py-4 flex justify-between items-center z-10 shadow-sm flex-shrink-0">
+        <div class="app-topbar-title-group flex items-center gap-4">
           <button onclick="toggleSidebar()" class="md:hidden text-slate-500 hover:text-blue-600 focus:outline-none p-1.5 rounded-lg hover:bg-slate-100 transition-colors"><i class="fas fa-bars text-xl"></i></button>
-          <h2 id="page-title" class="text-2xl font-extrabold text-slate-800 truncate tracking-tight">Dashboard</h2>
+          <h2 id="page-title" class="app-page-title text-2xl font-extrabold text-slate-800 truncate tracking-tight">Dashboard</h2>
         </div>
-        <div class="flex items-center space-x-3">
+        <div class="app-topbar-actions flex items-center space-x-3">
           
-          <div class="hidden sm:flex items-center gap-2 bg-blue-50/50 border border-blue-100 px-4 py-2 rounded-xl shadow-inner">
+          <div class="app-period-filter flex items-center gap-2 bg-blue-50/50 border border-blue-100 px-4 py-2 rounded-xl shadow-inner">
             <i class="fas fa-calendar-alt text-blue-500"></i>
             <select id="global-ta" onchange="ubahFilterGlobal()" class="text-sm bg-transparent outline-none font-bold text-blue-800 cursor-pointer"></select>
             <span class="text-blue-200">|</span>
@@ -742,17 +1200,17 @@
           <div id="offline-badge" class="hidden bg-rose-50 text-rose-600 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-rose-100 shadow-sm">
             <i class="fas fa-wifi-slash"></i> <span class="hidden sm:inline">Offline Mode</span>
           </div>
-          <button onclick="fetchData(true)" class="bg-white text-blue-600 border border-blue-200 px-4 py-2 rounded-xl hover:bg-blue-50 transition-colors text-sm font-bold flex items-center gap-2 shadow-sm">
+          <button onclick="fetchData(true)" class="app-refresh-btn bg-white text-blue-600 border border-blue-200 px-4 py-2 rounded-xl hover:bg-blue-50 transition-colors text-sm font-bold flex items-center gap-2 shadow-sm">
             <i class="fas fa-sync-alt"></i> <span class="hidden sm:inline">Refresh Data</span>
           </button>
         </div>
       </header>
 
-      <div id="content-area" class="p-4 md:p-8 flex-1 overflow-y-auto bg-slate-50/50 custom-scrollbar relative"></div>
+      <div id="content-area" class="app-content p-4 md:p-8 flex-1 overflow-y-auto bg-slate-50/50 custom-scrollbar relative"></div>
     </main>
   </div>
 
-  <div id="modal-siswa" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden px-4 py-6 transition-opacity">
+  <div id="modal-siswa" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden px-4 py-6 transition-opacity">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl transform transition-all flex flex-col max-h-full">
       <div class="flex justify-between items-center px-6 py-4 border-b border-slate-100">
         <h3 id="modal-siswa-title" class="text-xl font-bold text-slate-800">Tambah Siswa</h3>
@@ -1932,8 +2390,21 @@
       const filledMapelCount = uniqueMapel.length;
       let percentage = Math.round((filledMapelCount / standardMapelCount) * 100);
       if (percentage > 100) percentage = 100;
+      const safeDisplay = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
       container.innerHTML = `
+        <section class="dashboard-hero mb-7 fade-in" aria-label="Selamat datang">
+          <div class="dashboard-hero-copy">
+            <span class="dashboard-hero-eyebrow"><i class="fas fa-graduation-cap mr-2"></i>PORTAL AKADEMIK TERPADU</span>
+            <h2>Selamat datang, ${safeDisplay(state.user.nama || state.user.username || 'Pengguna')}</h2>
+            <p>Kelola kegiatan akademik sekolah dengan lebih mudah dan teratur.</p>
+            <div class="dashboard-hero-meta">
+              <span><i class="fas fa-school mr-2"></i>${safeDisplay(pg.Nama_Sekolah || 'E-Raport Kurikulum Merdeka')}</span>
+              <span><i class="fas fa-calendar-alt mr-2"></i>${safeDisplay(state.filter.ta || '-')} · Semester ${safeDisplay(state.filter.sm || '-')}</span>
+            </div>
+          </div>
+          <div class="dashboard-hero-symbol" aria-hidden="true"><i class="fas fa-book-open"></i></div>
+        </section>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 fade-in">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden group hover:shadow-md transition-shadow">
             <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-8 -mt-8 z-0 transition-transform group-hover:scale-110"></div>
