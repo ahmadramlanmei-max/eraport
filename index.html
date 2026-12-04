@@ -1048,6 +1048,747 @@
       #content-area > .grid:first-child > div { transition: none !important; }
     }
 
+
+
+    /* ============================================================
+       TAHAP 2 — DASHBOARD AKADEMIK MODERN
+       Hanya mengatur tampilan dashboard; perhitungan dan navigasi
+       tetap menggunakan fungsi serta data aplikasi yang ada.
+       ============================================================ */
+    .dashboard-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0 0 22px;
+    }
+    .dashboard-metric-card {
+      display: flex;
+      min-width: 0;
+      min-height: 142px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 21px;
+      border: 1px solid var(--ui-line);
+      border-radius: 19px;
+      background: #fff;
+      box-shadow: var(--ui-card-shadow);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .dashboard-metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--ui-card-shadow-hover);
+    }
+    .dashboard-metric-copy { display: flex; min-width: 0; flex-direction: column; }
+    .dashboard-metric-label {
+      color: #71829a;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .10em;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+    .dashboard-metric-value {
+      display: block;
+      margin-top: 9px;
+      color: #172b4d;
+      font-size: clamp(25px, 2.2vw, 32px);
+      font-weight: 850;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+    .dashboard-metric-detail {
+      margin-top: 8px;
+      color: #8a99ad;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .dashboard-metric-icon,
+    .dashboard-quick-icon,
+    .dashboard-period-icon {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      font-size: 18px;
+    }
+    .tone-blue { color: #2563eb; background: #eaf2ff; }
+    .tone-indigo { color: #4f46e5; background: #eeedff; }
+    .tone-sky { color: #0284c7; background: #e8f7ff; }
+    .tone-emerald { color: #059669; background: #e8f8f1; }
+    .tone-amber { color: #d97706; background: #fff5df; }
+    .tone-slate { color: #475569; background: #eef2f7; }
+    .dashboard-progress-card { display: block; }
+    .dashboard-progress-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dashboard-progress-track {
+      width: 100%;
+      height: 9px;
+      margin-top: 17px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #edf2fa;
+    }
+    .dashboard-progress-track span {
+      display: block;
+      height: 100%;
+      min-width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      transition: width .55s ease;
+    }
+    .dashboard-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+      align-items: stretch;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .dashboard-panel,
+    .dashboard-school-panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--ui-line);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: var(--ui-card-shadow);
+    }
+    .dashboard-panel-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 22px 23px 18px;
+      border-bottom: 1px solid #edf1f7;
+      background: linear-gradient(180deg, #fbfdff, #fff);
+    }
+    .dashboard-panel-kicker {
+      display: block;
+      color: #7b91ae;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .14em;
+      line-height: 1.5;
+    }
+    .dashboard-panel-heading h3,
+    .dashboard-school-heading h3 {
+      margin: 4px 0 0;
+      color: #1b3154;
+      font-size: 16px;
+      font-weight: 850;
+      letter-spacing: -.02em;
+    }
+    .dashboard-panel-heading p {
+      margin: 5px 0 0;
+      color: #8190a5;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .dashboard-panel-heading-icon,
+    .dashboard-school-icon {
+      display: inline-flex;
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      color: #2563eb;
+      background: #edf4ff;
+      font-size: 16px;
+    }
+    .dashboard-period-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      padding: 8px 22px 5px;
+    }
+    .dashboard-period-item {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 8px;
+      border-bottom: 1px solid #f0f3f8;
+    }
+    .dashboard-period-item:nth-last-child(-n+2) { border-bottom: 0; }
+    .dashboard-period-icon { width: 38px; height: 38px; border-radius: 12px; font-size: 15px; }
+    .dashboard-period-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+    .dashboard-period-copy small { color: #8492a6; font-size: 10px; font-weight: 650; line-height: 1.4; }
+    .dashboard-period-copy strong { color: #203657; font-size: 21px; font-weight: 850; line-height: 1.1; }
+    .dashboard-panel-footnote {
+      margin: 0 22px 19px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      color: #71829a;
+      background: #f6f8fc;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .dashboard-quick-list { display: grid; gap: 2px; padding: 9px 14px 13px; }
+    .dashboard-quick-action {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 9px;
+      border: 0;
+      border-bottom: 1px solid #f0f3f8;
+      border-radius: 12px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .dashboard-quick-action:last-child { border-bottom: 0; }
+    .dashboard-quick-action:hover { background: #f5f8fe; }
+    .dashboard-quick-icon { width: 39px; height: 39px; border-radius: 12px; font-size: 15px; }
+    .dashboard-quick-copy { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 3px; }
+    .dashboard-quick-copy strong { color: #243b5e; font-size: 12px; font-weight: 800; line-height: 1.35; }
+    .dashboard-quick-copy small { color: #8997aa; font-size: 10px; line-height: 1.4; }
+    .dashboard-quick-arrow { flex: 0 0 auto; color: #a8b6c9; font-size: 11px; transition: transform .18s ease, color .18s ease; }
+    .dashboard-quick-action:hover .dashboard-quick-arrow { color: #2563eb; transform: translateX(3px); }
+    .dashboard-school-panel { padding: 20px 22px 22px; }
+    .dashboard-school-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .dashboard-school-heading h3 { margin-top: 2px; }
+    .dashboard-school-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 14px; }
+    .dashboard-school-grid > div { min-width: 0; padding: 14px 15px; border: 1px solid #edf1f7; border-radius: 13px; background: #fbfcff; }
+    .dashboard-school-grid small { display: block; margin-bottom: 6px; color: #8795a8; font-size: 10px; font-weight: 750; }
+    .dashboard-school-grid strong { display: block; color: #263d60; font-size: 12px; font-weight: 800; line-height: 1.55; overflow-wrap: anywhere; }
+
+    @media (max-width: 1100px) {
+      .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-main-grid { grid-template-columns: minmax(0, 1fr); }
+      .dashboard-quick-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-quick-action:nth-child(odd) { border-right: 1px solid #f0f3f8; }
+    }
+    @media (max-width: 767.98px) {
+      .dashboard-hero { margin-bottom: 16px !important; }
+      .dashboard-metrics { gap: 12px; margin-bottom: 15px; }
+      .dashboard-metric-card { min-height: 126px; padding: 16px; border-radius: 16px; }
+      .dashboard-metric-icon { width: 39px; height: 39px; border-radius: 12px; font-size: 15px; }
+      .dashboard-main-grid { gap: 14px; margin-bottom: 14px; }
+      .dashboard-panel, .dashboard-school-panel { border-radius: 17px; }
+      .dashboard-panel-heading { padding: 17px 16px 14px; }
+      .dashboard-period-grid { padding: 5px 12px 3px; }
+      .dashboard-period-item { gap: 9px; padding: 14px 5px; }
+      .dashboard-panel-footnote { margin: 0 14px 14px; }
+      .dashboard-quick-list { padding: 7px 10px 10px; }
+      .dashboard-school-panel { padding: 17px 16px; }
+      .dashboard-school-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .dashboard-school-grid > div { padding: 11px 12px; }
+    }
+    @media (max-width: 420px) {
+      .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
+      .dashboard-metric-card { min-height: 0; }
+      .dashboard-period-grid { grid-template-columns: minmax(0, 1fr); }
+      .dashboard-period-item,
+      .dashboard-period-item:nth-last-child(-n+2) { border-bottom: 1px solid #f0f3f8; }
+      .dashboard-period-item:last-child { border-bottom: 0; }
+      .dashboard-quick-list { grid-template-columns: minmax(0, 1fr); }
+      .dashboard-quick-action:nth-child(odd) { border-right: 0; }
+    }
+
+
+
+    /* ============================================================
+       TAHAP 3 — MODERN BLUE ACADEMIC PAGES
+       Presentational layer only: no changes to data flow or actions.
+       ============================================================ */
+    @media screen {
+      #content-area { color: #1e293b; }
+      #content-area .fade-in { animation: academicPageIn .24s ease both; }
+      @keyframes academicPageIn { from { opacity: .72; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+      #content-area .bg-white.rounded-2xl.shadow-sm.border,
+      #nilai-content.bg-white.rounded-b-2xl {
+        border-color: #e2e8f0 !important;
+        border-radius: 20px !important;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .045) !important;
+      }
+      #content-area h2, #content-area h3, #content-area h4 { letter-spacing: -.015em; }
+
+      /* Shared inputs: comfortable height, clear focus and consistent radius. */
+      #content-area input:not([type="checkbox"]):not([type="radio"]),
+      #content-area select,
+      #content-area textarea {
+        border-radius: 11px;
+        border-color: #cbd5e1;
+        transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+      }
+      #content-area input:not([type="checkbox"]):not([type="radio"]):focus,
+      #content-area select:focus,
+      #content-area textarea:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, .13) !important;
+        outline: none !important;
+      }
+      #content-area button { min-height: 38px; }
+      #content-area button:focus-visible { outline: 3px solid rgba(59,130,246,.28); outline-offset: 2px; }
+
+      /* Shared table treatment. */
+      #content-area table { border-collapse: separate; border-spacing: 0; }
+      #content-area table thead th {
+        color: #475569 !important;
+        background: #f1f5f9 !important;
+        font-size: 10px;
+        letter-spacing: .055em;
+        line-height: 1.35;
+        vertical-align: middle;
+      }
+      #content-area table tbody tr { transition: background-color .15s ease; }
+      #content-area table tbody td { border-bottom-color: #edf2f7; }
+      #content-area .overflow-x-auto {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+      #content-area .overflow-x-auto::-webkit-scrollbar { height: 7px; }
+      #content-area .overflow-x-auto::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+
+      /* Student and academic list controls. */
+      #table-siswa, #table-kehadiran, #table-catatan, #table-nilai-ekstra { width: 100%; }
+      #table-siswa tbody tr:hover, #table-kehadiran tbody tr:hover, #table-catatan tbody tr:hover { background: #f8fbff; }
+      #table-kehadiran input.val-kehadiran { width: 88px; min-height: 42px; font-variant-numeric: tabular-nums; }
+      #table-catatan textarea.val-catatan { min-height: 76px; line-height: 1.5; resize: vertical; }
+      #table-catatan select.val-kenaikan { min-height: 42px; }
+
+      /* Academic grade tabs and their filter/action toolbars. */
+      #nilai-content { min-width: 0; }
+      #nilai-content .overflow-x-auto { width: 100%; max-width: 100%; }
+      #nilai-content table { min-width: 680px; }
+      #table-nilai-intra { min-width: 1420px !important; }
+      #table-nilai-intra input[type="number"] { min-height: 34px; }
+      #nilai-content #tbl-nilai-intra > tr > td:first-child,
+      #nilai-content #tbl-nilai-intra > tr > td:nth-child(2) {
+        position: sticky;
+        z-index: 2;
+        background: #fff;
+      }
+      #nilai-content #tbl-nilai-intra > tr > td:first-child { left: 0; min-width: 36px; }
+      #nilai-content #tbl-nilai-intra > tr > td:nth-child(2) { left: 36px; min-width: 150px; box-shadow: 5px 0 7px -7px rgba(15,23,42,.45); }
+      #nilai-content #tbl-nilai-intra > tr:hover > td:first-child,
+      #nilai-content #tbl-nilai-intra > tr:hover > td:nth-child(2) { background: #f8fbff; }
+      #nilai-content .tab-btn { border-radius: 12px 12px 0 0; }
+      #nilai-content .tab-btn.active { background: #eff6ff; }
+      #nilai-content .p-5.border-t.text-right,
+      #content-area .p-5.border-t.text-right,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/50.text-right,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/80.text-right {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 9px;
+      }
+
+      /* Student modal: preserve the existing form and make its controls consistent. */
+      #modal-siswa input, #modal-siswa select { min-height: 42px; }
+    }
+
+    @media screen and (max-width: 767px) {
+      #content-area { padding: 14px !important; }
+      #content-area .rounded-2xl { border-radius: 17px; }
+      #content-area .p-6 { padding: 17px !important; }
+      #content-area .p-5 { padding: 14px !important; }
+      #content-area .px-6 { padding-left: 14px !important; padding-right: 14px !important; }
+      #content-area .gap-5 { gap: 12px; }
+
+      /* Filters become stacked controls instead of compressed horizontal rows. */
+      #nilai-content > .p-5.border-b,
+      #nilai-content > .p-5.border-b.bg-slate-50\/50,
+      #content-area #table-kehadiran + .p-5,
+      #content-area #table-catatan + .p-5 {
+        align-items: stretch;
+      }
+      #nilai-content > .p-5.border-b > div,
+      #nilai-content > .p-5.border-b .flex-1,
+      #nilai-content > .p-5.border-b .flex-2 { width: 100%; min-width: 0 !important; }
+      #nilai-content #input-mapel,
+      #nilai-content #filter-kelas-nilai,
+      #nilai-content #filter-kelas-koko,
+      #nilai-content #filter-kelas-ekstra,
+      #nilai-content #input-ekskul,
+      #nilai-content #input-kelompok-p5 { width: 100%; max-width: 100%; }
+      #nilai-content > .mb-5 { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px !important; }
+      #nilai-content > .mb-5 .tab-btn { flex: 1 1 145px; min-height: 44px; padding: 10px 12px !important; border: 1px solid #dbeafe !important; border-radius: 12px !important; text-align: center; }
+      #nilai-content > .mb-5 .tab-btn.active { color: #1d4ed8 !important; background: #eff6ff; border-color: #93c5fd !important; }
+
+      #nilai-content .p-5.border-t.text-right,
+      #content-area .p-5.border-t.text-right,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/50.text-right,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/80.text-right {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-content: stretch;
+      }
+      #nilai-content .p-5.border-t.text-right button,
+      #content-area .p-5.border-t.text-right button,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/50.text-right button,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/80.text-right button {
+        width: 100%; min-width: 0; white-space: normal; line-height: 1.35; padding: 11px 10px !important;
+      }
+
+      /* Narrow tables become labelled cards where the number of fields is manageable. */
+      #table-siswa thead, #table-kehadiran thead, #table-catatan thead, #table-nilai-ekstra thead { display: none !important; }
+      #table-siswa, #table-kehadiran, #table-catatan, #table-nilai-ekstra,
+      #table-siswa tbody, #table-kehadiran tbody, #table-catatan tbody, #table-nilai-ekstra tbody { display: block; width: 100%; min-width: 0 !important; }
+      #table-siswa tbody tr, #table-kehadiran tbody tr, #table-catatan tbody tr, #table-nilai-ekstra tbody tr {
+        display: grid;
+        width: 100%;
+        min-width: 0;
+        margin: 0 0 12px;
+        padding: 5px 12px;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 3px 12px rgba(15,23,42,.035);
+      }
+      #table-siswa td, #table-kehadiran td, #table-catatan td, #table-nilai-ekstra td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        padding: 10px 2px !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        text-align: right !important;
+        overflow-wrap: anywhere;
+      }
+      #table-siswa td:last-child, #table-kehadiran td:last-child, #table-catatan td:last-child, #table-nilai-ekstra td:last-child { border-bottom: 0 !important; }
+      #table-siswa td::before, #table-kehadiran td::before, #table-catatan td::before, #table-nilai-ekstra td::before {
+        content: attr(data-label);
+        display: block;
+        flex: 0 0 35%;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1.35;
+        letter-spacing: .045em;
+        text-align: left;
+        text-transform: uppercase;
+      }
+      #table-siswa td[data-label="No"], #table-kehadiran td[data-label="No"], #table-catatan td[data-label="No"], #table-nilai-ekstra td[data-label="No"] { display: none !important; }
+      #table-siswa td[data-label="Nama Lengkap"], #table-siswa td[data-label="Aksi"],
+      #table-kehadiran td[data-label="Nama Siswa"],
+      #table-catatan td[data-label="Nama Siswa"], #table-catatan td[data-label="Catatan Wali Kelas"],
+      #table-nilai-ekstra td[data-label="Nama Siswa"], #table-nilai-ekstra td[data-label="Deskripsi / Keterangan"] { grid-column: 1 / -1; }
+      #table-siswa td[data-label="Aksi"] > div { justify-content: flex-end; flex-wrap: wrap; }
+      #table-kehadiran td[data-label="Nama Siswa"] { display: block; text-align: left !important; font-size: 14px; }
+      #table-kehadiran td[data-label="Nama Siswa"]::before { margin-bottom: 4px; }
+      #table-kehadiran td[data-label="Sakit (Hari)"], #table-kehadiran td[data-label="Izin (Hari)"], #table-kehadiran td[data-label="Alpa (Hari)"] {
+        display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left !important;
+      }
+      #table-kehadiran td[data-label="Sakit (Hari)"], #table-kehadiran td[data-label="Izin (Hari)"], #table-kehadiran td[data-label="Alpa (Hari)"] { grid-column: span 1; }
+      #table-kehadiran td[data-label="Sakit (Hari)"]::before, #table-kehadiran td[data-label="Izin (Hari)"]::before, #table-kehadiran td[data-label="Alpa (Hari)"]::before { flex: none; }
+      #table-kehadiran input.val-kehadiran { width: 100%; }
+      #table-catatan td[data-label="Catatan Wali Kelas"] { display: block; text-align: left !important; }
+      #table-catatan td[data-label="Catatan Wali Kelas"]::before { margin-bottom: 7px; }
+      #table-catatan textarea.val-catatan { width: 100%; min-height: 92px; }
+      #table-catatan td.hidden { display: none !important; }
+      #table-catatan td[data-label="Status Catatan"] { justify-content: flex-start; text-align: left !important; }
+      #table-nilai-ekstra td[data-label="Deskripsi / Keterangan"] { display: block; text-align: left !important; }
+      #table-nilai-ekstra td[data-label="Deskripsi / Keterangan"]::before { margin-bottom: 7px; }
+      #table-nilai-ekstra textarea, #table-nilai-ekstra select { width: 100%; }
+
+      /* Intrakurikuler and subdimension grids are inherently wide; keep them
+         scrollable rather than squeezing the assessment columns. */
+      #nilai-content #table-nilai-intra { min-width: 1420px !important; }
+      #nilai-content #tbl-nilai-intra > tr > td:nth-child(2) { min-width: 145px; }
+      #nilai-content #tbl-nilai-intra > tr > td:first-child { min-width: 36px; }
+      #nilai-content #tbl-nilai-koko { min-width: max-content; }
+      #nilai-content .overflow-x-auto { max-width: 100%; overflow-x: auto; }
+
+      /* Student edit modal uses full available screen without touching its logic. */
+      #modal-siswa { align-items: flex-start; overflow-y: auto; padding: 10px !important; }
+      #modal-siswa > div { max-height: calc(100dvh - 20px); border-radius: 18px; }
+      #modal-siswa .overflow-y-auto { padding: 16px !important; }
+    }
+
+    @media screen and (max-width: 420px) {
+      #table-kehadiran tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #table-kehadiran td[data-label="Nama Siswa"] { grid-column: 1 / -1; }
+      #table-kehadiran td[data-label="Sakit (Hari)"], #table-kehadiran td[data-label="Izin (Hari)"], #table-kehadiran td[data-label="Alpa (Hari)"] { padding: 9px 1px !important; }
+      #table-kehadiran td[data-label="Sakit (Hari)"]::before, #table-kehadiran td[data-label="Izin (Hari)"]::before, #table-kehadiran td[data-label="Alpa (Hari)"]::before { font-size: 9px; }
+      #table-siswa td[data-label="Aksi"] > div { flex-direction: column; align-items: stretch; }
+      #table-siswa td[data-label="Aksi"] button { width: 100%; }
+      #nilai-content .p-5.border-t.text-right,
+      #content-area .p-5.border-t.text-right,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/50.text-right,
+      #content-area .p-5.border-t.border-slate-100.bg-slate-50\/80.text-right { grid-template-columns: 1fr; }
+    }
+
+  
+
+    /* ============================================================
+       TAHAP 4 — MODERN BLUE ADMINISTRATION PAGES
+       Lapisan presentasi untuk Monitoring, Pemetaan, Pengaturan,
+       Arsip Rapor, dan Cetak Dokumen. Tidak mengubah alur data.
+       ============================================================ */
+    @media screen {
+      /* Common administrative surface and section rhythm. */
+      #content-area .admin-monitoring-shell,
+      #content-area .admin-archive-shell,
+      #content-area .admin-settings-card,
+      #content-area .admin-mapping-shell > .bg-white,
+      #content-area .admin-mapping-shell > .grid > div {
+        border-color: #e2e8f0 !important;
+        border-radius: 20px !important;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, .045) !important;
+      }
+      #content-area .admin-settings-card {
+        width: 100%;
+        max-width: 1100px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding: clamp(18px, 2.4vw, 30px) !important;
+      }
+      #content-area .admin-settings-card > div:first-child,
+      #content-area .admin-archive-shell > div:first-child {
+        padding-bottom: 16px;
+        border-bottom-color: #e8eef7 !important;
+      }
+      #content-area .admin-settings-card h2,
+      #content-area .admin-archive-shell h2,
+      #content-area .admin-mapping-shell h3,
+      #content-area .admin-monitoring-shell h2 {
+        color: #1e3a63;
+        letter-spacing: -.025em;
+      }
+
+      /* Settings panels and forms. */
+      #content-area .admin-settings-card form {
+        gap: 16px;
+      }
+      #content-area .admin-settings-card form > div,
+      #content-area .admin-settings-card .flex-1 {
+        min-width: 0 !important;
+      }
+      #content-area .admin-settings-card input,
+      #content-area .admin-settings-card select,
+      #content-area .admin-archive-shell input,
+      #content-area .admin-archive-shell select,
+      #content-area .admin-mapping-shell input,
+      #content-area .admin-mapping-shell select,
+      #content-area .admin-mapping-shell textarea {
+        min-height: 42px;
+        border-color: #cbd5e1;
+        border-radius: 11px;
+      }
+      #content-area .admin-settings-card form[class*="bg-slate-50"],
+      #content-area .admin-settings-card form.bg-slate-50 {
+        border-color: #e2e8f0 !important;
+        border-radius: 16px !important;
+        box-shadow: none !important;
+      }
+      #content-area .admin-settings-card .overflow-x-auto,
+      #content-area .admin-mapping-shell .overflow-x-auto,
+      #content-area .admin-archive-shell .overflow-x-auto {
+        border: 1px solid #e5ebf3;
+        border-radius: 14px;
+        background: #fff;
+      }
+      #content-area .admin-settings-table { min-width: 760px; }
+      #content-area .admin-settings-table tbody td { vertical-align: middle; }
+
+      /* Mapping page: organized cards, consistent inputs and compact table headers. */
+      #content-area .admin-mapping-shell { gap: 20px; }
+      #content-area .admin-mapping-shell > .bg-indigo-50 {
+        border-color: #cfe0fb !important;
+        border-radius: 18px !important;
+        background: linear-gradient(115deg, #eff6ff, #f7faff) !important;
+        padding: 20px 22px !important;
+      }
+      #content-area .admin-mapping-shell > .bg-white,
+      #content-area .admin-mapping-shell > .grid > div {
+        padding: clamp(16px, 2vw, 24px) !important;
+      }
+      #content-area .admin-mapping-shell h3 { line-height: 1.4; }
+      #content-area .admin-mapping-shell .admin-map-table { min-width: 460px; }
+      #content-area .admin-mapping-shell .admin-map-table th {
+        padding: 11px 12px !important;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+      }
+      #content-area .admin-mapping-shell .admin-map-table td {
+        padding: 11px 12px !important;
+        vertical-align: middle;
+      }
+      #content-area .admin-mapping-shell .admin-map-table tbody tr:last-child td { border-bottom: 0; }
+      #content-area .admin-mapping-shell .admin-map-table button { min-height: 34px; }
+      #content-area .admin-mapping-shell #map-grup-dimensi-list,
+      #content-area .admin-mapping-shell #map-grup-anggota,
+      #content-area .admin-mapping-shell #map-subdimensi-list { scrollbar-width: thin; }
+
+      /* Monitoring page: status pill, period filter and action hierarchy. */
+      #content-area .admin-monitoring-shell > div:first-child {
+        background: linear-gradient(110deg, #f8fbff, #f1f6ff) !important;
+      }
+      #content-area .admin-monitoring-shell > div:nth-child(2) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+      }
+      #content-area .admin-monitoring-shell > div:nth-child(2) select {
+        min-height: 42px;
+        border-radius: 11px;
+      }
+      #content-area .admin-monitor-table { min-width: 940px; }
+      #content-area .admin-monitor-table th { padding: 14px 13px !important; white-space: nowrap; }
+      #content-area .admin-monitor-table td { padding: 13px !important; vertical-align: middle; }
+      #content-area .admin-monitor-table tbody tr:hover { background: #f6f9ff; }
+      #content-area .admin-monitor-table td button { min-height: 36px; }
+
+      /* Archived report period: clearer form and history area. */
+      #content-area .admin-archive-shell {
+        width: 100%;
+        max-width: 950px !important;
+        padding: clamp(18px, 3vw, 32px) !important;
+      }
+      #content-area .admin-archive-shell form { gap: 16px; }
+      #content-area .admin-archive-shell form > div:last-child { padding-top: 5px; }
+      #content-area .admin-archive-table { min-width: 560px; }
+      #content-area .admin-archive-table th,
+      #content-area .admin-archive-table td { padding: 12px 14px !important; }
+
+      /* Printing page: more visible student cards and better button grouping. */
+      #content-area .admin-print-toolbar {
+        align-items: center;
+        border-color: #dce6f4 !important;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .04) !important;
+      }
+      #content-area .admin-print-toolbar select { min-height: 44px; }
+      #content-area .admin-print-toolbar button,
+      #content-area .admin-print-student-card button {
+        min-height: 42px;
+        border-radius: 12px;
+      }
+      #content-area .admin-print-student-card {
+        border-color: #e1e9f4 !important;
+        border-radius: 18px !important;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, .04) !important;
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      }
+      #content-area .admin-print-student-card:hover {
+        transform: translateY(-2px);
+        border-color: #bfdbfe !important;
+        box-shadow: 0 12px 28px rgba(37, 99, 235, .08) !important;
+      }
+      #content-area .admin-print-student-card > div:last-child { display: flex; flex-wrap: wrap; gap: 9px; }
+
+      /* Verification detail modal */
+      #modal-rincian-verifikasi { padding: 12px !important; }
+      #modal-rincian-verifikasi > section {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 24px 70px rgba(15,23,42,.2);
+      }
+      #modal-rincian-verifikasi table { min-width: 720px; }
+    }
+
+    @media screen and (max-width: 767px) {
+      #content-area .admin-settings-card,
+      #content-area .admin-archive-shell,
+      #content-area .admin-mapping-shell > .bg-white,
+      #content-area .admin-mapping-shell > .grid > div { padding: 16px !important; }
+      #content-area .admin-settings-card { margin-bottom: 14px !important; }
+      #content-area .admin-settings-card form { grid-template-columns: minmax(0, 1fr); }
+      #content-area .admin-settings-card form > div,
+      #content-area .admin-settings-card form > div[class*="col-span"] { grid-column: 1 / -1; width: 100%; }
+      #content-area .admin-settings-card form button,
+      #content-area .admin-archive-shell form button { width: 100%; }
+      #content-area .admin-settings-card .overflow-x-auto,
+      #content-area .admin-mapping-shell .overflow-x-auto,
+      #content-area .admin-archive-shell .overflow-x-auto,
+      #content-area .admin-monitoring-shell .overflow-x-auto { max-width: 100%; overflow-x: auto; }
+
+      #content-area .admin-mapping-shell { gap: 14px; }
+      #content-area .admin-mapping-shell > .grid { grid-template-columns: minmax(0, 1fr) !important; gap: 14px; }
+      #content-area .admin-mapping-shell .grid.md\:grid-cols-\[1fr_120px_auto\] { grid-template-columns: minmax(0, 1fr) !important; }
+      #content-area .admin-mapping-shell .flex.gap-2 { flex-wrap: wrap; }
+      #content-area .admin-mapping-shell .flex.gap-2 > input { flex: 1 1 100%; width: 100%; }
+      #content-area .admin-mapping-shell .flex.gap-2 > button { width: 100%; }
+      #content-area .admin-mapping-shell .admin-map-table { min-width: 470px; }
+
+      #content-area .admin-monitoring-shell > div:first-child { align-items: stretch; }
+      #content-area .admin-monitoring-shell > div:first-child > button { width: 100%; }
+      #content-area .admin-monitoring-shell > div:nth-child(2) { align-items: stretch; padding: 14px !important; }
+      #content-area .admin-monitoring-shell > div:nth-child(2) > label { width: 100%; margin-left: 0 !important; }
+      #content-area .admin-monitoring-shell > div:nth-child(2) > select { width: 100%; }
+      #content-area .admin-monitor-table { min-width: 0 !important; display: block; }
+      #content-area .admin-monitor-table thead { display: none !important; }
+      #content-area .admin-monitor-table tbody { display: grid; gap: 12px; padding: 12px; }
+      #content-area .admin-monitor-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 8px 13px;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(15,23,42,.04);
+      }
+      #content-area .admin-monitor-table tbody td {
+        display: grid;
+        grid-template-columns: minmax(92px, 34%) minmax(0, 1fr);
+        align-items: start;
+        gap: 10px;
+        padding: 10px 0 !important;
+        border-bottom: 1px solid #f0f4f9;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+      }
+      #content-area .admin-monitor-table tbody td:first-child { display: none; }
+      #content-area .admin-monitor-table tbody td:nth-child(2)::before { content: "Mata Pelajaran"; }
+      #content-area .admin-monitor-table tbody td:nth-child(3)::before { content: "Nama"; }
+      #content-area .admin-monitor-table tbody td:nth-child(4)::before { content: "Username Guru"; }
+      #content-area .admin-monitor-table tbody td:nth-child(5)::before { content: "Kelas"; }
+      #content-area .admin-monitor-table tbody td:nth-child(6)::before { content: "Status"; }
+      #content-area .admin-monitor-table tbody td:nth-child(7)::before { content: "Tindakan"; }
+      #content-area .admin-monitor-table tbody td:not([colspan])::before {
+        color: #71819a;
+        font-size: 9px;
+        line-height: 1.45;
+        font-weight: 850;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+      }
+      #content-area .admin-monitor-table tbody td:nth-child(6) { grid-template-columns: minmax(92px, 34%) minmax(0,1fr); }
+      #content-area .admin-monitor-table tbody td:nth-child(7) { display: block; border-bottom: 0; }
+      #content-area .admin-monitor-table tbody td:nth-child(7)::before { display: block; margin-bottom: 8px; }
+      #content-area .admin-monitor-table tbody td:nth-child(7) > div { justify-content: flex-start; }
+      #content-area .admin-monitor-table tbody td[colspan] { display: block; text-align: center !important; }
+      #content-area .admin-monitor-table tbody td[colspan]::before { content: none !important; }
+
+      #content-area .admin-archive-shell form { grid-template-columns: minmax(0, 1fr); }
+      #content-area .admin-archive-shell form > div { grid-column: 1 / -1; }
+      #content-area .admin-archive-table { min-width: 540px; }
+
+      #content-area .admin-print-toolbar { display: grid; grid-template-columns: minmax(0,1fr); align-items: stretch; }
+      #content-area .admin-print-toolbar label { white-space: normal; }
+      #content-area .admin-print-toolbar select,
+      #content-area .admin-print-toolbar button { width: 100%; max-width: none; }
+      #content-area .admin-print-student-card { padding: 16px !important; gap: 13px; }
+      #content-area .admin-print-student-card > div:last-child { display: grid; grid-template-columns: minmax(0,1fr); }
+      #content-area .admin-print-student-card button { width: 100%; justify-content: center; }
+      #modal-rincian-verifikasi { align-items: flex-start; overflow-y: auto; }
+      #modal-rincian-verifikasi > section { max-height: calc(100dvh - 24px); width: 100%; }
+    }
+
+    @media screen and (max-width: 420px) {
+      #content-area .admin-monitor-table tbody td { grid-template-columns: minmax(78px, 32%) minmax(0, 1fr); gap: 8px; }
+      #content-area .admin-monitor-table tbody td:nth-child(7) { padding-top: 12px !important; }
+      #content-area .admin-monitor-table tbody td:nth-child(7) button { width: 100%; }
+      #content-area .admin-settings-card h2,
+      #content-area .admin-archive-shell h2 { font-size: 17px; }
+    }
+
   </style>
 </head>
 <body class="app-body bg-slate-50 text-slate-800 font-sans antialiased">
@@ -1912,7 +2653,7 @@
       const tblKelompok=kelompokUnik.map((x,i)=>{const ringkas=ringkasKelompok(x.ID_Projek);return `<tr class="border-b"><td class="p-2">${i+1}</td><td class="p-2">${escapeHtml((kelas.find(k=>k.ID_Kelas===x.ID_Kelas)||{}).Nama_Kelas||x.ID_Kelas)}</td><td class="p-2">${escapeHtml(x.Nama_Kelompok)}</td><td class="p-2">${ringkas.jumlahAnggota}</td><td class="p-2">${escapeHtml(ringkas.dimensi)}</td><td class="p-2">${escapeHtml(x.Tema_Projek)}</td><td class="p-2 text-right whitespace-nowrap"><button onclick="editKelompokProjek('${escapeHtml(x.ID_Projek)}','${escapeHtml(x.Nama_Kelompok)}','${escapeHtml(x.ID_Kelas)}','${escapeHtml(x.Tema_Projek)}','${escapeHtml(ta)}','${escapeHtml(sm)}')" class="text-blue-600 font-bold px-2">Edit</button><button onclick="hapusKelompokProjek('${escapeHtml(x.ID_Projek)}')" class="text-rose-600 font-bold px-2">Hapus</button></td></tr>`;}).join('');
       const tblPilihanEkstra=(state.db.pemetaanEkstra||[]).filter(x=>x.Tahun_Ajaran===ta&&x.Semester===sm).map((x,i)=>{const siswaObj=siswa.find(s=>normalisasiNISNFront(s.NISN)===normalisasiNISNFront(x.NISN));return `<tr class="border-b"><td class="p-2">${i+1}</td><td class="p-2">${escapeHtml(siswaObj?siswaObj.Nama_Lengkap:x.NISN)}</td><td class="p-2">${escapeHtml((kelas.find(k=>k.ID_Kelas===x.ID_Kelas)||{}).Nama_Kelas||x.ID_Kelas)}</td><td class="p-2">${escapeHtml(x.Nama_Ekskul)}</td><td class="p-2 text-right whitespace-nowrap"><button onclick="editPilihanEkstra('${escapeHtml(ta)}','${escapeHtml(sm)}','${escapeHtml(x.NISN)}','${escapeHtml(x.Nama_Ekskul)}')" class="text-blue-600 font-bold px-2">Edit</button><button onclick="hapusPilihanEkstra('${escapeHtml(ta)}','${escapeHtml(sm)}','${escapeHtml(x.NISN)}','${escapeHtml(x.Nama_Ekskul)}')" class="text-rose-600 font-bold px-2">Hapus</button></td></tr>`;}).join('');
       container.innerHTML=`
-        <div class="space-y-6 fade-in">
+        <div class="space-y-6 fade-in admin-mapping-shell">
           <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5">
             <h3 class="font-extrabold text-indigo-900 text-lg">Pemetaan Akademik</h3>
             <p class="text-sm text-indigo-700 mt-1">Periode aktif: <b>${escapeHtml(ta)}</b> · Semester <b>${escapeHtml(sm)}</b>. Pemetaan baru disimpan pada sheet terpisah dan tidak menghapus nilai yang sudah ada.</p>
@@ -1927,7 +2668,7 @@
               <input id="master-mapel-urutan" type="number" min="1" class="border rounded-lg p-2" placeholder="Urutan">
               <button onclick="simpanMasterMapel()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 font-bold"><i class="fas fa-plus mr-1"></i>Tambah Mapel</button>
             </div>
-            <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-2 text-left">Urutan</th><th class="p-2 text-left">Mata Pelajaran</th><th class="p-2 text-left">Status</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>
+            <div class="overflow-x-auto"><table class="w-full text-sm admin-map-table"><thead class="bg-slate-100"><tr><th class="p-2 text-left">Urutan</th><th class="p-2 text-left">Mata Pelajaran</th><th class="p-2 text-left">Status</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>
               ${(state.db.masterMapel||[]).slice().sort((a,b)=>(Number(a.Urutan)||999)-(Number(b.Urutan)||999)).map(x=>`<tr class="border-b"><td class="p-2">${escapeHtml(x.Urutan||'-')}</td><td class="p-2 font-medium">${escapeHtml(x.Nama_Mapel||'')}</td><td class="p-2">${String(x.Status||'Aktif').toLowerCase()==='aktif'?'Aktif':'Nonaktif'}</td><td class="p-2 text-right whitespace-nowrap"><button onclick="editMasterMapel('${escapeHtml(x.ID_Mapel)}')" class="text-blue-600 font-bold px-2">Edit</button><button onclick="ubahStatusMasterMapel('${escapeHtml(x.ID_Mapel)}','${String(x.Status||'Aktif').toLowerCase()==='aktif'?'nonaktifkan':'aktifkan'}')" class="text-rose-600 font-bold px-2">${String(x.Status||'Aktif').toLowerCase()==='aktif'?'Nonaktifkan':'Aktifkan'}</button><button onclick="hapusMasterMapel('${escapeHtml(x.ID_Mapel)}')" class="text-red-700 font-bold px-2">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada mata pelajaran.</td></tr>'}
             </tbody></table></div>
           </div>
@@ -1938,18 +2679,18 @@
               <select id="map-intra-mapel" class="border rounded-lg p-2"><option value="">-- Pilih Mata Pelajaran --</option>${mapel.map(m=>`<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('')}</select>
               <button onclick="simpanPemetaanUI('intra')" class="bg-blue-600 text-white rounded-lg px-4 py-2 font-bold">Simpan Mapel</button>
             </div>
-            <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Kelas</th><th class="p-2 text-left">Mata Pelajaran</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblIntra||'<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada pemetaan periode ini.</td></tr>'}</tbody></table></div>
+            <div class="overflow-x-auto"><table class="w-full text-sm admin-map-table"><thead class="bg-slate-100"><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Kelas</th><th class="p-2 text-left">Mata Pelajaran</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblIntra||'<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada pemetaan periode ini.</td></tr>'}</tbody></table></div>
           </div>
           <div class="grid lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
               <h3 class="font-bold"><i class="fas fa-layer-group text-violet-600 mr-2"></i>2. Master Dimensi P5 (Data Lama)</h3>
               <div class="flex gap-2"><input id="master-dimensi" class="min-w-0 flex-1 border rounded-lg p-2" placeholder="Masukkan nama dimensi"><button onclick="simpanPemetaanUI('dimensi')" class="bg-violet-600 text-white rounded-lg px-4 font-bold">Tambah</button></div>
-              <div class="max-h-48 overflow-auto"><table class="w-full text-sm"><thead><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Dimensi</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblDim||'<tr><td class="p-3 text-slate-400">Belum ada dimensi.</td></tr>'}</tbody></table></div>
+              <div class="max-h-48 overflow-auto"><table class="w-full text-sm admin-map-table"><thead><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Dimensi</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblDim||'<tr><td class="p-3 text-slate-400">Belum ada dimensi.</td></tr>'}</tbody></table></div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
               <h3 class="font-bold"><i class="fas fa-lightbulb text-amber-500 mr-2"></i>3. Master Tema Projek</h3>
               <div class="flex gap-2"><input id="master-tema" class="min-w-0 flex-1 border rounded-lg p-2" placeholder="Masukkan tema projek"><button onclick="simpanPemetaanUI('tema')" class="bg-amber-500 text-white rounded-lg px-4 font-bold">Tambah</button></div>
-              <div class="max-h-48 overflow-auto"><table class="w-full text-sm"><thead><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Tema Projek</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblTema||'<tr><td class="p-3 text-slate-400">Belum ada tema.</td></tr>'}</tbody></table></div>
+              <div class="max-h-48 overflow-auto"><table class="w-full text-sm admin-map-table"><thead><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Tema Projek</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblTema||'<tr><td class="p-3 text-slate-400">Belum ada tema.</td></tr>'}</tbody></table></div>
             </div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
@@ -1968,7 +2709,7 @@
             </div>
             <div><label class="block font-bold text-sm mb-2">Pilih Anggota Kelompok</label><div id="map-grup-anggota" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 border rounded-xl p-3 max-h-64 overflow-auto text-sm"><span class="text-slate-400">Pilih kelas terlebih dahulu.</span></div></div>
             <button onclick="simpanPemetaanUI('kelompok')" class="bg-emerald-600 text-white rounded-lg px-5 py-2.5 font-bold">Simpan Kelompok dan Anggota</button>
-            <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Kelas</th><th class="p-2 text-left">Kelompok</th><th class="p-2 text-left">Anggota</th><th class="p-2 text-left">Dimensi</th><th class="p-2 text-left">Tema</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblKelompok||'<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada kelompok pada periode ini.</td></tr>'}</tbody></table></div>
+            <div class="overflow-x-auto"><table class="w-full text-sm admin-map-table"><thead class="bg-slate-100"><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Kelas</th><th class="p-2 text-left">Kelompok</th><th class="p-2 text-left">Anggota</th><th class="p-2 text-left">Dimensi</th><th class="p-2 text-left">Tema</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblKelompok||'<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada kelompok pada periode ini.</td></tr>'}</tbody></table></div>
           </div>
           <div class="bg-white rounded-2xl border border-violet-200 p-5 space-y-4">
             <div>
@@ -1987,7 +2728,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
               <h3 class="font-bold"><i class="fas fa-person-running text-rose-600 mr-2"></i>5. Master Ekstrakurikuler</h3>
               <div class="flex gap-2"><input id="master-ekstra" class="min-w-0 flex-1 border rounded-lg p-2" placeholder="Nama ekstrakurikuler"><button onclick="simpanPemetaanUI('ekstraMaster')" class="bg-rose-600 text-white rounded-lg px-4 font-bold">Tambah</button></div>
-              <div class="max-h-48 overflow-auto"><table class="w-full text-sm"><thead><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Ekstrakurikuler</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblEkstra||'<tr><td class="p-3 text-slate-400">Belum ada ekstrakurikuler.</td></tr>'}</tbody></table></div>
+              <div class="max-h-48 overflow-auto"><table class="w-full text-sm admin-map-table"><thead><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Ekstrakurikuler</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblEkstra||'<tr><td class="p-3 text-slate-400">Belum ada ekstrakurikuler.</td></tr>'}</tbody></table></div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
               <h3 class="font-bold"><i class="fas fa-user-check text-cyan-600 mr-2"></i>6. Pilihan Ekstrakurikuler Siswa</h3>
@@ -1996,7 +2737,7 @@
               <select id="map-ekstra-pilihan" multiple size="5" class="w-full border rounded-lg p-2">${opsiEkstra}</select>
               <p class="text-xs text-slate-500">Gunakan Ctrl (komputer) atau pilih beberapa item yang tersedia. Setiap siswa boleh memiliki lebih dari satu ekstrakurikuler.</p>
               <button onclick="simpanPemetaanUI('ekstraSiswa')" class="bg-cyan-700 text-white rounded-lg px-5 py-2.5 font-bold">Simpan Pilihan Siswa</button>
-              <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Siswa</th><th class="p-2 text-left">Kelas</th><th class="p-2 text-left">Ekstrakurikuler</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblPilihanEkstra||'<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada pilihan ekstrakurikuler pada periode ini.</td></tr>'}</tbody></table></div>
+              <div class="overflow-x-auto"><table class="w-full text-sm admin-map-table"><thead class="bg-slate-100"><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Siswa</th><th class="p-2 text-left">Kelas</th><th class="p-2 text-left">Ekstrakurikuler</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblPilihanEkstra||'<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada pilihan ekstrakurikuler pada periode ini.</td></tr>'}</tbody></table></div>
             </div>
           </div>
         </div>`;
@@ -2205,7 +2946,7 @@
       const filterLama = document.getElementById(filterId);
       const filterKelasLama = filterLama ? String(filterLama.value || 'all') : 'all';
 
-      container.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fade-in">
+      container.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fade-in admin-monitoring-shell">
         <div class="p-6 text-center text-slate-400 font-bold"><i class="fas fa-spinner fa-spin mr-2"></i>Membaca data pengiriman nilai...</div>
       </div>`;
 
@@ -2256,7 +2997,7 @@
 
           const opsi = '<option value="all">Semua Kelas</option>' + kelasUnik.map(x => `<option value="${escapeHtml(x.kelasToken)}" ${filterKelas.toLowerCase() === String(x.kelasToken).toLowerCase() ? 'selected' : ''}>${escapeHtml(x.kelas)}</option>`).join('');
 
-          container.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fade-in">
+          container.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fade-in admin-monitoring-shell">
             <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-3"><div class="bg-emerald-100 p-2.5 rounded-xl text-emerald-600"><i class="fas fa-clipboard-check text-xl"></i></div><div><h2 class="font-extrabold text-slate-800 text-lg tracking-tight">Monitoring Pengiriman Nilai Guru</h2><p class="text-sm text-slate-500 mt-1 font-medium">Administrator memeriksa pengajuan nilai guru per mapel, kelas, dan periode.</p></div></div>
               <button onclick="renderMonitoringNilai(document.getElementById('content-area'))" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl shadow-md text-sm font-bold transition-all"><i class="fas fa-sync-alt mr-1.5"></i> Refresh Status</button>
@@ -2268,7 +3009,7 @@
               <select id="${filterId}" onchange="renderMonitoringNilai(document.getElementById('content-area'))" class="bg-white border border-blue-200 px-3 py-1.5 rounded-lg font-bold text-blue-700 outline-none focus:ring-2 focus:ring-blue-200 min-w-[170px]">${opsi}</select>
             </div>
             <div class="px-6 py-3 bg-slate-50 border-b border-slate-100 text-xs text-slate-500 font-medium">Guru hanya dapat mengajukan nilai setelah seluruh siswa memiliki nilai akhir. Nilai yang disetujui Administrator otomatis terkunci. Wali Kelas dapat memantau, sedangkan keputusan persetujuan hanya milik Administrator.</div>
-            <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-slate-600 uppercase text-xs font-extrabold border-b border-slate-200 tracking-wider"><tr><th class="py-4 px-4 text-center w-14">No</th><th class="py-4 px-4">Mata Pelajaran</th><th class="py-4 px-4">Nama</th><th class="py-4 px-4">Guru</th><th class="py-4 px-4">Kelas</th><th class="py-4 px-4 text-center">Status</th><th class="py-4 px-4 text-center">Tindakan Admin</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="text-center py-12 text-slate-400 font-medium">Belum ada data penugasan guru yang dapat dipantau.</td></tr>'}</tbody></table></div>
+            <div class="overflow-x-auto"><table class="w-full text-sm text-left admin-monitor-table"><thead class="bg-slate-100 text-slate-600 uppercase text-xs font-extrabold border-b border-slate-200 tracking-wider"><tr><th class="py-4 px-4 text-center w-14">No</th><th class="py-4 px-4">Mata Pelajaran</th><th class="py-4 px-4">Nama</th><th class="py-4 px-4">Guru</th><th class="py-4 px-4">Kelas</th><th class="py-4 px-4 text-center">Status</th><th class="py-4 px-4 text-center">Tindakan Admin</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="text-center py-12 text-slate-400 font-medium">Belum ada data penugasan guru yang dapat dipantau.</td></tr>'}</tbody></table></div>
           </div>`;
         })
         .withFailureHandler(function(err) {
@@ -2378,95 +3119,174 @@
     }
 
     function renderDashboard(container) {
-      const db = state.db;
+      const db = state.db || {};
       const pg = db.pengaturan || {};
-      
+      const user = state.user || {};
+      const role = String(user.role || '').trim().toLowerCase();
+      const isAdmin = role === 'admin';
+      const isWali = role === 'wali kelas';
+
+      // Perhitungan progres mapel mempertahankan rumus yang sudah digunakan
+      // pada dashboard versi sebelumnya agar tidak mengubah makna data lama.
       const standardMapelCount = 12;
-      const nilaiAktif = (db.nilaiIntra || []).filter(n => 
-        (n.Tahun_Ajaran == state.filter.ta || !n.Tahun_Ajaran) && 
-        (n.Semester == state.filter.sm || !n.Semester)
-      );
-      const uniqueMapel = [...new Set(nilaiAktif.map(n => n.Mata_Pelajaran))].filter(Boolean);
+      const sesuaiPeriode = item =>
+        (item.Tahun_Ajaran == state.filter.ta || !item.Tahun_Ajaran) &&
+        (item.Semester == state.filter.sm || !item.Semester);
+      const nilaiAktif = (Array.isArray(db.nilaiIntra) ? db.nilaiIntra : []).filter(sesuaiPeriode);
+      const kokoAktif = (Array.isArray(db.nilaiKoko) ? db.nilaiKoko : []).filter(sesuaiPeriode);
+      const ekstraAktif = (Array.isArray(db.nilaiEkstra) ? db.nilaiEkstra : []).filter(sesuaiPeriode);
+      const kehadiranAktif = (Array.isArray(db.kehadiran) ? db.kehadiran : []).filter(sesuaiPeriode);
+      const uniqueMapel = [...new Set(nilaiAktif.map(n => String(n.Mata_Pelajaran || '').trim()).filter(Boolean))];
       const filledMapelCount = uniqueMapel.length;
-      let percentage = Math.round((filledMapelCount / standardMapelCount) * 100);
-      if (percentage > 100) percentage = 100;
-      const safeDisplay = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const percentage = Math.min(100, Math.max(0, Math.round((filledMapelCount / standardMapelCount) * 100)));
+      const siswa = Array.isArray(db.siswa) ? db.siswa : [];
+      const kelas = Array.isArray(db.kelas) ? db.kelas : [];
+      const masterMapel = Array.isArray(db.masterMapel) ? db.masterMapel : null;
+      const masterMapelAktif = masterMapel
+        ? masterMapel.filter(x => String(x.Status || 'Aktif').toLowerCase() === 'aktif')
+        : [];
+
+      const safeDisplay = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+      const formatAngka = value => new Intl.NumberFormat('id-ID').format(Number(value) || 0);
+      const namaPengguna = safeDisplay(user.nama || user.username || 'Pengguna');
+      const peranPengguna = safeDisplay(user.role || 'Pengguna');
+      const namaSekolah = safeDisplay(pg.Nama_Sekolah || 'E-Raport Kurikulum Merdeka');
+      const periode = safeDisplay(state.filter.ta || '-');
+      const semester = safeDisplay(state.filter.sm || '-');
+
+      const deskripsiPeran = isAdmin
+        ? 'Kelola data sekolah, pantau pengajuan nilai, dan pastikan proses akademik berjalan tertib.'
+        : isWali
+          ? 'Pantau perkembangan kelas, kelola kehadiran dan catatan, serta periksa kelengkapan nilai.'
+          : 'Kelola penilaian mata pelajaran dan pantau data akademik pada periode berjalan.';
+
+      const quickActions = isAdmin ? [
+        { view: 'siswa', label: 'Data Siswa', desc: 'Kelola data peserta didik', icon: 'fa-user-graduate', tone: 'blue' },
+        { view: 'nilai', label: 'Input Nilai', desc: 'Kelola penilaian akademik', icon: 'fa-pen-to-square', tone: 'indigo' },
+        { view: 'monitor-nilai', label: 'Monitoring Nilai', desc: 'Periksa pengajuan dan persetujuan', icon: 'fa-clipboard-check', tone: 'emerald' },
+        { view: 'pemetaan', label: 'Pemetaan Akademik', desc: 'Kelola pemetaan pembelajaran', icon: 'fa-diagram-project', tone: 'amber' },
+        { view: 'cetak', label: 'Cetak Rapor', desc: 'Siapkan rapor dan leger', icon: 'fa-file-pdf', tone: 'sky' },
+        { view: 'pengaturan', label: 'Pengaturan Sekolah', desc: 'Perbarui profil dan data master', icon: 'fa-sliders', tone: 'slate' }
+      ] : isWali ? [
+        { view: 'kehadiran', label: 'Kehadiran', desc: 'Kelola kehadiran kelas', icon: 'fa-calendar-check', tone: 'blue' },
+        { view: 'nilai', label: 'Input Nilai', desc: 'Kelola nilai kelas dan mapel', icon: 'fa-pen-to-square', tone: 'indigo' },
+        { view: 'catatan', label: 'Catatan Wali Kelas', desc: 'Lengkapi catatan peserta didik', icon: 'fa-comment-dots', tone: 'amber' },
+        { view: 'monitor-nilai', label: 'Monitoring Nilai', desc: 'Pantau kelengkapan nilai guru', icon: 'fa-clipboard-check', tone: 'emerald' },
+        { view: 'cetak', label: 'Cetak Rapor', desc: 'Siapkan rapor dan leger kelas', icon: 'fa-file-pdf', tone: 'sky' }
+      ] : [
+        { view: 'nilai', label: 'Input Nilai', desc: 'Buka penilaian mata pelajaran', icon: 'fa-pen-to-square', tone: 'blue' }
+      ];
+
+      const metrics = [
+        { label: 'Total Siswa', value: formatAngka(siswa.length), detail: 'Data peserta didik', icon: 'fa-users', tone: 'blue' },
+        { label: 'Total Kelas', value: formatAngka(kelas.length), detail: 'Kelas terdaftar', icon: 'fa-chalkboard', tone: 'indigo' },
+        { label: 'Mata Pelajaran', value: masterMapel ? formatAngka(masterMapelAktif.length) : '—', detail: masterMapel ? 'Mapel berstatus aktif' : 'Data master belum tersedia', icon: 'fa-book-open', tone: 'sky' }
+      ];
+
+      const metricHtml = metrics.map(item => `
+        <article class="dashboard-metric-card">
+          <div class="dashboard-metric-copy">
+            <span class="dashboard-metric-label">${item.label}</span>
+            <strong class="dashboard-metric-value">${item.value}</strong>
+            <span class="dashboard-metric-detail">${item.detail}</span>
+          </div>
+          <span class="dashboard-metric-icon tone-${item.tone}" aria-hidden="true"><i class="fas ${item.icon}"></i></span>
+        </article>
+      `).join('');
+
+      const quickActionHtml = quickActions.map(item => `
+        <button type="button" class="dashboard-quick-action" onclick="nav('${item.view}')">
+          <span class="dashboard-quick-icon tone-${item.tone}" aria-hidden="true"><i class="fas ${item.icon}"></i></span>
+          <span class="dashboard-quick-copy"><strong>${item.label}</strong><small>${item.desc}</small></span>
+          <i class="fas fa-arrow-right dashboard-quick-arrow" aria-hidden="true"></i>
+        </button>
+      `).join('');
+
+      const ringkasanPeriode = [
+        { label: 'Nilai Intrakurikuler', value: nilaiAktif.length, icon: 'fa-book', tone: 'blue' },
+        { label: 'Nilai Kokurikuler', value: kokoAktif.length, icon: 'fa-people-group', tone: 'indigo' },
+        { label: 'Nilai Ekstrakurikuler', value: ekstraAktif.length, icon: 'fa-medal', tone: 'amber' },
+        { label: 'Data Kehadiran', value: kehadiranAktif.length, icon: 'fa-calendar-check', tone: 'emerald' }
+      ];
+      const ringkasanHtml = ringkasanPeriode.map(item => `
+        <div class="dashboard-period-item">
+          <span class="dashboard-period-icon tone-${item.tone}" aria-hidden="true"><i class="fas ${item.icon}"></i></span>
+          <span class="dashboard-period-copy"><small>${item.label}</small><strong>${formatAngka(item.value)}</strong></span>
+        </div>
+      `).join('');
 
       container.innerHTML = `
-        <section class="dashboard-hero mb-7 fade-in" aria-label="Selamat datang">
+        <section class="dashboard-hero mb-6 fade-in" aria-label="Selamat datang">
           <div class="dashboard-hero-copy">
             <span class="dashboard-hero-eyebrow"><i class="fas fa-graduation-cap mr-2"></i>PORTAL AKADEMIK TERPADU</span>
-            <h2>Selamat datang, ${safeDisplay(state.user.nama || state.user.username || 'Pengguna')}</h2>
-            <p>Kelola kegiatan akademik sekolah dengan lebih mudah dan teratur.</p>
+            <h2>Selamat datang, ${namaPengguna}</h2>
+            <p>${deskripsiPeran}</p>
             <div class="dashboard-hero-meta">
-              <span><i class="fas fa-school mr-2"></i>${safeDisplay(pg.Nama_Sekolah || 'E-Raport Kurikulum Merdeka')}</span>
-              <span><i class="fas fa-calendar-alt mr-2"></i>${safeDisplay(state.filter.ta || '-')} · Semester ${safeDisplay(state.filter.sm || '-')}</span>
+              <span><i class="fas fa-school mr-2"></i>${namaSekolah}</span>
+              <span><i class="fas fa-calendar-alt mr-2"></i>${periode} · Semester ${semester}</span>
+              <span><i class="fas fa-user-tag mr-2"></i>${peranPengguna}</span>
             </div>
           </div>
           <div class="dashboard-hero-symbol" aria-hidden="true"><i class="fas fa-book-open"></i></div>
         </section>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 fade-in">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden group hover:shadow-md transition-shadow">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-8 -mt-8 z-0 transition-transform group-hover:scale-110"></div>
-            <div class="relative z-10 flex items-center justify-between">
-              <div>
-                <h3 class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Siswa</h3>
-                <p class="text-4xl font-extrabold text-slate-800 mt-2">${db.siswa ? db.siswa.length : 0}</p>
+
+        <section class="dashboard-metrics fade-in" aria-label="Statistik sekolah">
+          ${metricHtml}
+          <article class="dashboard-metric-card dashboard-progress-card">
+            <div class="dashboard-progress-heading">
+              <div class="dashboard-metric-copy">
+                <span class="dashboard-metric-label">Cakupan Mapel Terinput</span>
+                <strong class="dashboard-metric-value">${percentage}%</strong>
+                <span class="dashboard-metric-detail">${filledMapelCount} dari ${standardMapelCount} mapel memiliki entri nilai</span>
               </div>
-              <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-xl shadow-sm"><i class="fas fa-users"></i></div>
+              <span class="dashboard-metric-icon tone-amber" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
             </div>
-          </div>
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden group hover:shadow-md transition-shadow">
-             <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-full -mr-8 -mt-8 z-0 transition-transform group-hover:scale-110"></div>
-             <div class="relative z-10 flex items-center justify-between">
-               <div>
-                  <h3 class="text-slate-500 text-xs font-bold uppercase tracking-wider">Periode Aktif</h3>
-                  <p class="text-2xl font-extrabold text-slate-800 mt-2">${state.filter.ta || '-'}</p>
-                  <p class="text-sm font-bold text-indigo-600 mt-1 bg-indigo-50 inline-block px-2 py-0.5 rounded-md">Semester ${state.filter.sm || '-'}</p>
-               </div>
-               <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-xl shadow-sm"><i class="fas fa-clock"></i></div>
+            <div class="dashboard-progress-track" role="progressbar" aria-label="Cakupan mapel yang memiliki entri nilai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}">
+              <span style="width:${percentage}%"></span>
             </div>
-          </div>
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden group hover:shadow-md transition-shadow">
-             <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -mr-8 -mt-8 z-0 transition-transform group-hover:scale-110"></div>
-             <div class="relative z-10 flex items-center justify-between">
-               <div>
-                  <h3 class="text-slate-500 text-xs font-bold uppercase tracking-wider">Akun Anda</h3>
-                  <p class="text-xl font-extrabold text-slate-800 mt-2 truncate max-w-[150px]" title="${state.user.nama}">${state.user.nama}</p>
-                  <p class="text-sm font-bold text-emerald-600 mt-1 bg-emerald-50 inline-block px-2 py-0.5 rounded-md">${state.user.role}</p>
-               </div>
-               <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl shadow-sm"><i class="fas fa-user-shield"></i></div>
+          </article>
+        </section>
+
+        <section class="dashboard-main-grid fade-in" aria-label="Ringkasan dan akses cepat">
+          <article class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+              <div>
+                <span class="dashboard-panel-kicker">PERIODE BERJALAN</span>
+                <h3>Ringkasan Data Akademik</h3>
+                <p>Jumlah data yang sudah termuat untuk ${periode}, Semester ${semester}.</p>
+              </div>
+              <span class="dashboard-panel-heading-icon"><i class="fas fa-chart-column"></i></span>
             </div>
-          </div>
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden group hover:shadow-md transition-shadow">
-             <div class="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-bl-full -mr-8 -mt-8 z-0 transition-transform group-hover:scale-110"></div>
-             <div class="relative z-10 flex items-center justify-between mb-3">
-               <div>
-                  <h3 class="text-slate-500 text-xs font-bold uppercase tracking-wider">Progress Nilai</h3>
-                  <p class="text-2xl font-extrabold text-slate-800 mt-2">${percentage}%</p>
-               </div>
-               <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-xl shadow-sm"><i class="fas fa-tasks"></i></div>
+            <div class="dashboard-period-grid">${ringkasanHtml}</div>
+            <div class="dashboard-panel-footnote"><i class="fas fa-circle-info mr-2"></i>Angka menunjukkan jumlah baris data yang tersimpan, bukan jumlah peserta didik yang sudah lengkap dinilai.</div>
+          </article>
+
+          <article class="dashboard-panel dashboard-quick-panel">
+            <div class="dashboard-panel-heading">
+              <div>
+                <span class="dashboard-panel-kicker">AKSES CEPAT</span>
+                <h3>Menu yang Sering Digunakan</h3>
+                <p>Pilih menu untuk langsung melanjutkan pekerjaan.</p>
+              </div>
+              <span class="dashboard-panel-heading-icon"><i class="fas fa-bolt"></i></span>
             </div>
-            <div class="relative z-10 w-full bg-slate-100 rounded-full h-2">
-              <div class="bg-amber-500 h-2 rounded-full transition-all duration-1000" style="width: ${percentage}%"></div>
-            </div>
-            <p class="text-[10px] text-slate-400 font-semibold mt-2 relative z-10">${filledMapelCount} dari ${standardMapelCount} Mapel telah diinput</p>
+            <div class="dashboard-quick-list">${quickActionHtml}</div>
+          </article>
+        </section>
+
+        <section class="dashboard-school-panel fade-in" aria-label="Profil sekolah">
+          <div class="dashboard-school-heading">
+            <span class="dashboard-school-icon"><i class="fas fa-school"></i></span>
+            <div><span class="dashboard-panel-kicker">IDENTITAS SATUAN PENDIDIKAN</span><h3>Profil Sekolah</h3></div>
           </div>
-        </div>
-        
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fade-in" style="animation-delay: 0.1s">
-          <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
-            <div class="bg-blue-100 p-2 rounded-lg text-blue-600"><i class="fas fa-school"></i></div>
-            <h2 class="font-bold text-slate-800 text-lg tracking-tight">Profil Sekolah</h2>
+          <div class="dashboard-school-grid">
+            <div><small>Nama Sekolah</small><strong>${namaSekolah}</strong></div>
+            <div><small>Alamat Sekolah</small><strong>${safeDisplay(pg.Alamat_Sekolah || '-')}</strong></div>
+            <div><small>Kepala Sekolah</small><strong>${safeDisplay(pg.Kepala_Sekolah || '-')}</strong></div>
           </div>
-          <div class="p-6">
-            <table class="w-full text-left text-sm md:text-base">
-              <tr class="border-b border-slate-100"><th class="py-4 w-1/3 text-slate-500 font-medium">Nama Sekolah</th><td class="font-bold text-slate-800">${pg.Nama_Sekolah || '-'}</td></tr>
-              <tr class="border-b border-slate-100"><th class="py-4 w-1/3 text-slate-500 font-medium">Alamat Sekolah</th><td class="font-bold text-slate-800">${pg.Alamat_Sekolah || '-'}</td></tr>
-              <tr><th class="py-4 w-1/3 text-slate-500 font-medium">Kepala Sekolah</th><td class="font-bold text-slate-800">${pg.Kepala_Sekolah || '-'}</td></tr>
-            </table>
-          </div>
-        </div>
+        </section>
       `;
     }
 
@@ -2502,14 +3322,14 @@
       const daftar = tab === 'alumni' ? siswaAlumni : siswaAktif;
       const rows = daftar.map((s, i) => `
         <tr class="border-b border-slate-100 hover:bg-blue-50/50 transition-colors">
-          <td class="py-4 px-4 text-center text-slate-500 font-medium">${i + 1}</td>
-          <td class="py-4 px-4 font-bold text-slate-700">${s.NISN || '-'}</td>
-          <td class="py-4 px-4 text-slate-800 font-medium">${s.Nama_Lengkap || '-'}</td>
-          <td class="py-4 px-4 text-center">
+          <td data-label="No" class="py-4 px-4 text-center text-slate-500 font-medium">${i + 1}</td>
+          <td data-label="NISN" class="py-4 px-4 font-bold text-slate-700">${s.NISN || '-'}</td>
+          <td data-label="Nama Lengkap" class="py-4 px-4 text-slate-800 font-medium">${s.Nama_Lengkap || '-'}</td>
+          <td data-label="Jenis Kelamin" class="py-4 px-4 text-center">
             <span class="px-2.5 py-1 rounded-md text-xs font-bold ${s.Jenis_Kelamin==='L'?'bg-blue-100 text-blue-700':'bg-pink-100 text-pink-700'}">${s.Jenis_Kelamin || '-'}</span>
           </td>
-          <td class="py-4 px-4 text-center font-bold text-slate-600">${s.ID_Kelas || '-'}</td>
-          <td class="py-4 px-4 text-center">
+          <td data-label="Kelas / Status" class="py-4 px-4 text-center font-bold text-slate-600">${s.ID_Kelas || '-'}</td>
+          <td data-label="Aksi" class="py-4 px-4 text-center">
             <div class="flex justify-center gap-2">
               ${tab === 'aktif' ? `<button onclick="bukaModalSiswa('${s.NISN}')" class="text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-blue-600 hover:text-white transition-all shadow-sm"><i class="fas fa-edit"></i> Edit</button>` : '<span class="text-xs text-slate-400 font-semibold px-2 py-1">Arsip alumni</span>'}
               <button onclick="bukaRiwayatSiswa('${s.NISN}', '${escapeHtml(s.Nama_Lengkap)}')" class="text-emerald-600 border border-emerald-200 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-emerald-600 hover:text-white transition-all shadow-sm">
@@ -2537,7 +3357,7 @@
             <span class="text-xs font-bold px-3 py-1.5 rounded-full ${tab === 'alumni' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}">${daftar.length} siswa</span>
           </div>
           <div class="overflow-x-auto w-full">
-            <table class="w-full text-sm text-left">
+            <table id="table-siswa" class="w-full text-sm text-left">
               <thead class="bg-slate-100 text-slate-500 uppercase text-xs font-extrabold border-b border-slate-200 tracking-wider">
                 <tr><th class="py-4 px-4 text-center w-12 rounded-tl-lg">No</th><th class="py-4 px-4">NISN</th><th class="py-4 px-4">Nama Lengkap</th><th class="py-4 px-4 text-center">L/P</th><th class="py-4 px-4 text-center">Kelas / Status</th><th class="py-4 px-4 text-center rounded-tr-lg">Aksi</th></tr>
               </thead>
@@ -2686,22 +3506,22 @@
 
         return `
           <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors" data-nisn="${escapeHtml(s.NISN)}">
-            <td class="py-3 px-4 text-center font-medium text-slate-500">${i + 1}</td>
-            <td class="py-3 px-4 font-bold text-slate-700">
+            <td data-label="No" class="py-3 px-4 text-center font-medium text-slate-500">${i + 1}</td>
+            <td data-label="Nama Siswa" class="py-3 px-4 font-bold text-slate-700">
               ${escapeHtml(s.Nama_Lengkap)}
               <span class="text-xs text-slate-400 font-normal block mt-0.5">${escapeHtml(s.NISN)}</span>
             </td>
-            <td class="py-3 px-4 text-center">
+            <td data-label="Sakit (Hari)" class="py-3 px-4 text-center">
               <input type="number" min="0" step="1" value="${sakit}"
                 class="val-kehadiran w-24 border border-slate-300 rounded-lg px-3 py-2 text-center font-semibold focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
                 data-field="Sakit">
             </td>
-            <td class="py-3 px-4 text-center">
+            <td data-label="Izin (Hari)" class="py-3 px-4 text-center">
               <input type="number" min="0" step="1" value="${izin}"
                 class="val-kehadiran w-24 border border-slate-300 rounded-lg px-3 py-2 text-center font-semibold focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
                 data-field="Izin">
             </td>
-            <td class="py-3 px-4 text-center">
+            <td data-label="Alpa (Hari)" class="py-3 px-4 text-center">
               <input type="number" min="0" step="1" value="${alpa}"
                 class="val-kehadiran w-24 border border-slate-300 rounded-lg px-3 py-2 text-center font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none"
                 data-field="Alpa">
@@ -3659,7 +4479,7 @@
             <p id="tp-mode-info" class="text-xs text-slate-500">Mode semua siswa: tentukan pilihan TP di atas, lalu tekan Terapkan Pilihan.</p>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left border-collapse">
+            <table id="table-nilai-intra" class="w-full text-sm text-left border-collapse">
               <thead class="bg-slate-100 uppercase text-[10px] font-extrabold border-b border-slate-300 text-slate-700">
                 <tr>
                   <th rowspan="2" class="py-2 px-2 text-center border-r border-slate-300 w-8">No</th>
@@ -3699,9 +4519,9 @@
       } else if (type === 'koko') {
         rows = siswaBolehDinilai.map((s, i) => `
         <tr class="border-b border-slate-100 tr-nilai-siswa hover:bg-slate-50 transition-colors" data-nisn="${s.NISN}" data-kelas="${s.ID_Kelas}">
-           <td class="py-3 px-4 text-center font-bold text-slate-500 nr-urut">${i+1}</td>
-           <td class="py-3 px-4 font-bold text-slate-800">${s.Nama_Lengkap}<div class="status-nilai-terisi text-xs font-semibold mt-1 text-slate-400">Belum ada nilai tersimpan</div></td>
-           <td class="py-3 px-4">
+           <td data-label="No" class="py-3 px-4 text-center font-bold text-slate-500 nr-urut">${i+1}</td>
+           <td data-label="Nama Siswa" class="py-3 px-4 font-bold text-slate-800">${s.Nama_Lengkap}<div class="status-nilai-terisi text-xs font-semibold mt-1 text-slate-400">Belum ada nilai tersimpan</div></td>
+           <td data-label="Capaian" class="py-3 px-4">
               <select class="val-capaian w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-medium outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200">
                 <option value="Berkembang">C (Berkembang)</option>
                 <option value="Cakap">B (Cakap)</option>
@@ -3709,7 +4529,7 @@
                 <option value="Belum Berkembang">D (Belum Berkembang)</option>
               </select>
            </td>
-           <td class="py-3 px-4"><textarea class="val-desc w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none" rows="1" placeholder="Catatan proses P5..."></textarea></td>
+           <td data-label="Catatan Proses" class="py-3 px-4"><textarea class="val-desc w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none" rows="1" placeholder="Catatan proses P5..."></textarea></td>
         </tr>`).join('');
         
         content.innerHTML = `
@@ -3749,9 +4569,9 @@
       } else if (type === 'ekstra') {
         rows = siswaBolehDinilai.map((s, i) => `
         <tr class="border-b border-slate-100 tr-nilai-siswa hover:bg-slate-50 transition-colors" data-nisn="${s.NISN}" data-kelas="${s.ID_Kelas}">
-           <td class="py-3 px-4 text-center font-bold text-slate-500 nr-urut">${i+1}</td>
-           <td class="py-3 px-4 font-bold text-slate-800">${s.Nama_Lengkap}<div class="status-nilai-terisi text-xs font-semibold mt-1 text-slate-400">Belum ada nilai tersimpan</div></td>
-           <td class="py-3 px-4">
+           <td data-label="No" class="py-3 px-4 text-center font-bold text-slate-500 nr-urut">${i+1}</td>
+           <td data-label="Nama Siswa" class="py-3 px-4 font-bold text-slate-800">${s.Nama_Lengkap}<div class="status-nilai-terisi text-xs font-semibold mt-1 text-slate-400">Belum ada nilai tersimpan</div></td>
+           <td data-label="Predikat" class="py-3 px-4">
               <select class="val-predikat w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-medium outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200">
                  <option value="Sangat Baik">Sangat Baik</option>
                  <option value="Baik" selected>Baik</option>
@@ -3759,7 +4579,7 @@
                  <option value="Kurang">Kurang</option>
               </select>
            </td>
-           <td class="py-3 px-4"><textarea class="val-desc w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none" rows="1" placeholder="Deskripsi..."></textarea></td>
+           <td data-label="Deskripsi / Keterangan" class="py-3 px-4"><textarea class="val-desc w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none" rows="1" placeholder="Deskripsi..."></textarea></td>
         </tr>`).join('');
         
         content.innerHTML = `
@@ -3773,7 +4593,7 @@
             <div class="flex-2 min-w-[300px]"><label class="font-bold text-slate-700 block mb-1.5">Nama Ekstrakurikuler:</label><select id="input-ekskul" onchange="terapkanFilterEkstra()" class="w-full border border-blue-300 rounded-lg px-4 py-2 bg-white font-medium"><option value="">-- Pilih Ekstrakurikuler --</option></select></div>
           </div>
           <div class="overflow-x-auto">
-             <table class="w-full text-sm text-left">
+             <table id="table-nilai-ekstra" class="w-full text-sm text-left">
                 <thead class="bg-slate-100 uppercase text-xs font-extrabold border-b border-slate-200 text-slate-600">
                    <tr>
                       <th class="py-4 px-4 w-12 text-center">No</th>
@@ -4485,12 +5305,12 @@ function renderCatatan(container) {
 
         return `
           <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors ${sudah ? 'bg-emerald-50/30' : ''}" data-nisn="${nisnEsc}">
-            <td class="py-4 px-4 text-center font-bold text-slate-500">${i + 1}</td>
-            <td class="py-4 px-4 font-bold text-slate-800">${namaEsc}</td>
-            <td class="py-4 px-4">
+            <td data-label="No" class="py-4 px-4 text-center font-bold text-slate-500">${i + 1}</td>
+            <td data-label="Nama Siswa" class="py-4 px-4 font-bold text-slate-800">${namaEsc}</td>
+            <td data-label="Catatan Wali Kelas" class="py-4 px-4">
               <textarea class="val-catatan w-full border ${sudah ? 'border-emerald-300' : 'border-slate-300'} rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none" rows="2" placeholder="Contoh: Tingkatkan prestasimu belajar...">${catatanEsc}</textarea>
             </td>
-            <td class="py-4 px-4 ${isGenap ? '' : 'hidden'}">
+            <td data-label="Keputusan" class="py-4 px-4 ${isGenap ? '' : 'hidden'}">
               <select class="val-kenaikan w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 outline-none bg-white font-medium">
                 <option value="" ${keputusan === '' ? 'selected' : ''}>- Pilih Keputusan -</option>
                 <option value="Naik Kelas" ${keputusan === 'Naik Kelas' ? 'selected' : ''}>Naik Kelas</option>
@@ -4498,7 +5318,7 @@ function renderCatatan(container) {
                 <option value="Lulus" ${keputusan === 'Lulus' ? 'selected' : ''}>Lulus</option>
               </select>
             </td>
-            <td class="py-4 px-4 text-center">
+            <td data-label="Status Catatan" class="py-4 px-4 text-center">
               ${sudah
                 ? '<span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-extrabold"><i class="fas fa-check-circle"></i> Sudah dicatat</span>'
                 : '<span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1.5 rounded-lg text-xs font-extrabold"><i class="fas fa-clock"></i> Belum dicatat</span>'}
@@ -4646,7 +5466,7 @@ function renderCatatan(container) {
         }).join('');
       
       container.innerHTML = `
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
              <div class="bg-blue-100 p-2.5 rounded-xl text-blue-600"><i class="fas fa-school text-xl"></i></div>
              <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Identitas Sekolah & Pengaturan Raport</h2>
@@ -4677,7 +5497,7 @@ function renderCatatan(container) {
         </div>
 
         <!-- PANEL ROLLOVER KELAS -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
              <div class="bg-amber-100 p-2.5 rounded-xl text-amber-600"><i class="fas fa-level-up-alt text-xl"></i></div>
              <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Eksekusi Kenaikan Kelas (Tutup Tahun)</h2>
@@ -4700,7 +5520,7 @@ function renderCatatan(container) {
         </div>
 
         <!-- PANEL PEMULIHAN ROLLOVER -->
-        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-8 max-w-5xl mx-auto mb-8 fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
             <div class="bg-emerald-100 p-2.5 rounded-xl text-emerald-600"><i class="fas fa-undo text-xl"></i></div>
             <h2 class="text-xl font-extrabold text-slate-800">Batalkan / Pulihkan Rollover</h2>
@@ -4722,7 +5542,7 @@ function renderCatatan(container) {
         </div>
 
         <!-- PANEL ARSIP DATA -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
              <div class="bg-rose-100 p-2.5 rounded-xl text-rose-600"><i class="fas fa-archive text-xl"></i></div>
              <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Arsip Data Akademik (Kosongkan Memori)</h2>
@@ -4744,7 +5564,7 @@ function renderCatatan(container) {
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-4 border-b border-slate-100 pb-4">
              <div class="bg-indigo-100 p-2.5 rounded-xl text-indigo-600"><i class="fas fa-users-cog text-xl"></i></div>
              <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Manajemen Data Guru & Wali Kelas</h2>
@@ -4760,7 +5580,7 @@ function renderCatatan(container) {
             <div class="w-full md:w-auto mt-2 md:mt-0"><button type="submit" class="bg-indigo-600 text-white font-bold px-6 py-2.5 rounded-lg hover:bg-indigo-700 w-full shadow-md transition-all">Simpan Guru</button></div>
           </form>
           <div class="overflow-x-auto rounded-xl border border-slate-200">
-             <table class="w-full text-sm text-left">
+             <table class="w-full text-sm text-left admin-settings-table">
                 <thead class="bg-slate-100 uppercase text-xs font-extrabold text-slate-600 border-b border-slate-200 tracking-wider">
                    <tr>
                       <th class="py-4 px-4">Username</th>
@@ -4777,7 +5597,7 @@ function renderCatatan(container) {
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
              <div class="bg-emerald-100 p-2.5 rounded-xl text-emerald-600"><i class="fas fa-chalkboard text-xl"></i></div>
              <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Manajemen Data Kelas</h2>
@@ -4800,7 +5620,7 @@ function renderCatatan(container) {
             <div class="w-full md:w-auto mt-2 md:mt-0"><button type="submit" class="bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-lg hover:bg-emerald-700 w-full shadow-md transition-all">Simpan Kelas</button></div>
           </form>
           <div class="overflow-x-auto rounded-xl border border-slate-200">
-             <table class="w-full text-sm text-left">
+             <table class="w-full text-sm text-left admin-settings-table">
                 <thead class="bg-slate-100 uppercase text-xs font-extrabold text-slate-600 border-b border-slate-200 tracking-wider">
                    <tr>
                       <th class="py-4 px-4">ID Kelas</th>
@@ -4828,7 +5648,7 @@ function renderCatatan(container) {
         return `<option value="${ta}" ${ta===tahunAktif?'selected':''}>${ta}</option>`;
       }).join('');
       container.innerHTML = `
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 max-w-4xl mx-auto fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 max-w-4xl mx-auto fade-in admin-archive-shell">
           <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
             <div class="bg-amber-100 p-3 rounded-xl text-amber-600"><i class="fas fa-calendar-archive text-xl"></i></div>
             <div><h2 class="text-xl font-extrabold text-slate-800">Arsip Tempat & Tanggal Cetak Rapor</h2><p class="text-sm text-slate-500">Isi satu kali untuk setiap tahun ajaran dan semester yang sudah berlalu.</p></div>
@@ -4856,7 +5676,7 @@ function renderCatatan(container) {
       google.script.run.withSuccessHandler(res => {
         if (!res || !res.success) { target.innerHTML = `<p class="text-rose-600 text-sm">${(res && res.message) || 'Gagal memuat arsip.'}</p>`; return; }
         const rows = res.data || [];
-        target.innerHTML = rows.length ? `<table class="w-full text-sm"><thead class="bg-slate-100 text-slate-600"><tr><th class="text-left p-3">Tahun Ajaran</th><th class="text-left p-3">Semester</th><th class="text-left p-3">Tempat & Tanggal</th></tr></thead><tbody>${rows.map(x=>`<tr class="border-b border-slate-100"><td class="p-3 font-bold">${escapeHtml(x.Tahun_Ajaran)}</td><td class="p-3">${escapeHtml(x.Semester)}</td><td class="p-3">${escapeHtml(x.Tempat_Tanggal)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-sm text-slate-500 bg-slate-50 p-4 rounded-lg">Belum ada arsip tempat dan tanggal rapor.</p>';
+        target.innerHTML = rows.length ? `<table class="w-full text-sm admin-archive-table"><thead class="bg-slate-100 text-slate-600"><tr><th class="text-left p-3">Tahun Ajaran</th><th class="text-left p-3">Semester</th><th class="text-left p-3">Tempat & Tanggal</th></tr></thead><tbody>${rows.map(x=>`<tr class="border-b border-slate-100"><td class="p-3 font-bold">${escapeHtml(x.Tahun_Ajaran)}</td><td class="p-3">${escapeHtml(x.Semester)}</td><td class="p-3">${escapeHtml(x.Tempat_Tanggal)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-sm text-slate-500 bg-slate-50 p-4 rounded-lg">Belum ada arsip tempat dan tanggal rapor.</p>';
       }).withFailureHandler(err => { target.innerHTML = `<p class="text-rose-600 text-sm">${escapeHtml(err.message || 'Koneksi gagal.')}</p>`; }).getArsipPengaturanRaport(state.user.username);
     }
 
@@ -5004,7 +5824,7 @@ function renderCatatan(container) {
       }
 
       let cards = urutkanSiswaAbjad(state.db.siswa).map(s => `
-        <div class="kartu-siswa-cetak bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between md:items-center gap-5 hover:shadow-md transition-all group" data-kelas="${s.ID_Kelas}">
+        <div class="kartu-siswa-cetak admin-print-student-card bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between md:items-center gap-5 hover:shadow-md transition-all group" data-kelas="${s.ID_Kelas}">
            <div>
               <p class="font-extrabold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">${s.Nama_Lengkap}</p>
               <p class="text-sm text-slate-500 mt-1 font-medium"><i class="fas fa-id-card mr-1 text-slate-400"></i> NISN: ${s.NISN} <span class="mx-2 text-slate-300">|</span> <i class="fas fa-chalkboard mr-1 text-slate-400"></i> Kelas: <span class="font-bold text-slate-700">${s.ID_Kelas}</span></p>
@@ -5017,7 +5837,7 @@ function renderCatatan(container) {
         </div>`).join('');
 
       container.innerHTML = `
-        <div class="mb-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap items-center gap-4 fade-in">
+        <div class="mb-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap items-center gap-4 fade-in admin-print-toolbar">
           <label class="font-extrabold text-slate-700 whitespace-nowrap flex items-center"><div class="bg-blue-100 p-1.5 rounded mr-2"><i class="fas fa-filter text-blue-600"></i></div> Filter Kelas:</label>
           <select id="filter-kelas-cetak" class="border border-slate-300 rounded-xl px-4 py-2.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white font-medium outline-none shadow-sm flex-1 max-w-xs transition-all" onchange="filterKelasCetak(this.value)">
             ${opsiKelasFilter}
