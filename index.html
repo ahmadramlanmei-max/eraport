@@ -3346,7 +3346,10 @@
                <div class="bg-indigo-100 p-2 rounded-lg text-indigo-600"><i class="fas fa-users"></i></div>
                <div><h2 class="font-bold text-slate-800 text-lg tracking-tight">Manajemen Data Siswa</h2><p class="text-xs text-slate-500 mt-1">Data aktif dan alumni ditampilkan terpisah tanpa memindahkan data spreadsheet.</p></div>
             </div>
-            ${tab === 'aktif' ? `<button onclick="bukaModalSiswa()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl shadow-md text-sm font-bold transition-all transform hover:-translate-y-0.5"><i class="fas fa-plus mr-1.5"></i> Tambah Siswa</button>` : ''}
+            ${tab === 'aktif' ? `<div class="flex flex-wrap gap-2">
+              ${String(state.user && state.user.role || '').trim().toLowerCase() === 'admin' ? `<button onclick="bukaImportSiswaExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl shadow-sm text-sm font-bold transition-all"><i class="fas fa-file-excel mr-1.5"></i> Import Excel</button>` : ''}
+              <button onclick="bukaModalSiswa()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl shadow-md text-sm font-bold transition-all transform hover:-translate-y-0.5"><i class="fas fa-plus mr-1.5"></i> Tambah Siswa</button>
+            </div>` : ''}
           </div>
           <div class="px-6 pt-5 flex flex-wrap gap-2 border-b border-slate-100">
             <button onclick="renderSiswa(document.getElementById('content-area'), 'aktif')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold transition-all ${tab === 'aktif' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}"><i class="fas fa-user-graduate mr-2"></i>Siswa Aktif <span class="ml-1 opacity-80">(${siswaAktif.length})</span></button>
@@ -3366,6 +3369,367 @@
           </div>
         </div>`;
     }
+
+    // ============================================================
+    // IMPOR DATA SISWA DARI EXCEL
+    // Menggunakan aksi simpanSiswa yang sama, dengan payload batch.
+    // Endpoint tetap dilindungi validasi sesi dan hak Admin di GAS.
+    // ============================================================
+    let dataPratinjauImportSiswa = null;
+
+    const KOLOM_IMPORT_SISWA = [
+      'NISN', 'NIS', 'Nama_Lengkap', 'Jenis_Kelamin', 'ID_Kelas',
+      'Tempat_Lahir', 'Tanggal_Lahir', 'Agama', 'Alamat', 'Nama_Ayah',
+      'Nama_Ibu', 'Alamat_Ortu', 'Pekerjaan_Ortu', 'Nama_Wali',
+      'Alamat_Wali', 'Pekerjaan_Wali'
+    ];
+
+    function adminBolehImportSiswa() {
+      return String(state.user && state.user.role || '').trim().toLowerCase() === 'admin';
+    }
+
+    function unduhTemplateImportSiswa() {
+      if (!adminBolehImportSiswa()) return showToast('Impor data siswa hanya dapat dilakukan Administrator.', true);
+      if (typeof XLSX === 'undefined') return showToast('Library Excel belum termuat. Refresh aplikasi lalu coba kembali.', true);
+
+      const petunjuk = [
+        ['TEMPLATE IMPOR DATA SISWA E-RAPOR'],
+        ['Petunjuk', 'Isi data pada sheet DATA_SISWA mulai baris kedua. Jangan mengubah nama kolom.'],
+        ['NISN', 'Wajib 10 digit. Kolom disiapkan sebagai teks agar angka nol di depan tetap terjaga.'],
+        ['NIS', 'Boleh dikosongkan. Masukkan sebagai teks bila memiliki angka nol di depan.'],
+        ['Nama_Lengkap', 'Wajib diisi sesuai nama lengkap peserta didik.'],
+        ['Jenis_Kelamin', 'Isi L untuk Laki-laki atau P untuk Perempuan.'],
+        ['ID_Kelas', 'Isi ID kelas yang sesuai pada sheet DAFTAR_KELAS, bukan nama kelas.'],
+        ['Tanggal_Lahir', 'Gunakan format YYYY-MM-DD, misalnya 2012-08-17.'],
+        ['Agama', 'Wajib diisi: Islam, Kristen, Katolik, Hindu, Buddha, atau Konghucu.'],
+        ['Alamat_Ortu', 'Alamat orang tua; boleh dikosongkan.'],
+        ['Kolom lainnya', 'Data tempat lahir, alamat, orang tua, dan wali boleh dikosongkan jika belum tersedia.'],
+        ['Duplikat NISN', 'NISN tidak boleh muncul lebih dari satu kali pada file yang sama.'],
+        ['Data sudah ada', 'Pilih Lewati untuk mempertahankan data lama, atau Perbarui untuk mengisi data lama dengan data Excel. Kolom kosong pada mode Perbarui tidak menghapus data lama.'],
+        ['Simpan', 'Simpan workbook dalam format .xlsx. Impor hanya dapat dilakukan oleh Administrator.'],
+        ['Keamanan', 'Data hanya dikirim setelah Admin meninjau pratinjau dan menekan tombol Impor Data.']
+      ];
+      const wsInfo = XLSX.utils.aoa_to_sheet(petunjuk);
+      wsInfo['!cols'] = [{wch:24},{wch:105}];
+
+      const wsData = XLSX.utils.aoa_to_sheet([KOLOM_IMPORT_SISWA]);
+      const maxRows = 501;
+      // Sediakan sel teks kosong agar NISN/NIS tidak otomatis diubah menjadi angka.
+      for (let r = 2; r <= maxRows; r++) {
+        for (let c = 0; c < KOLOM_IMPORT_SISWA.length; c++) {
+          const ref = XLSX.utils.encode_cell({r:r-1,c});
+          wsData[ref] = { t:'s', v:'', z:'@' };
+        }
+      }
+      wsData['!ref'] = `A1:P${maxRows}`;
+      wsData['!cols'] = [
+        {wch:16},{wch:16},{wch:30},{wch:16},{wch:16},{wch:20},{wch:18},{wch:16},
+        {wch:34},{wch:26},{wch:26},{wch:34},{wch:28},{wch:26},{wch:34},{wch:28}
+      ];
+      wsData['!autofilter'] = {ref:`A1:P${maxRows}`};
+      wsData['A1'].s = {font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'1D4ED8'}}};
+
+      const kelasRows = [['ID_Kelas','Nama_Kelas']].concat((state.db.kelas || []).map(k => [
+        String(k.ID_Kelas || ''), String(k.Nama_Kelas || k.ID_Kelas || '')
+      ]));
+      const wsKelas = XLSX.utils.aoa_to_sheet(kelasRows);
+      wsKelas['!cols'] = [{wch:18},{wch:28}];
+      const wsRef = XLSX.utils.aoa_to_sheet([
+        ['Jenis_Kelamin','Agama'],
+        ['L','Islam'],['P','Kristen'],['','Katolik'],['','Hindu'],['','Buddha'],['','Konghucu']
+      ]);
+      wsRef['!cols'] = [{wch:20},{wch:22}];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, wsInfo, 'PETUNJUK');
+      XLSX.utils.book_append_sheet(wb, wsData, 'DATA_SISWA');
+      XLSX.utils.book_append_sheet(wb, wsKelas, 'DAFTAR_KELAS');
+      XLSX.utils.book_append_sheet(wb, wsRef, 'REFERENSI');
+      XLSX.writeFile(wb, 'Template_Impor_Data_Siswa_Erapor.xlsx');
+      showToast('Template Excel data siswa berhasil diunduh.');
+    }
+
+    function tutupModalImportSiswa() {
+      const el = document.getElementById('modal-import-siswa');
+      if (el) el.remove();
+      dataPratinjauImportSiswa = null;
+    }
+
+    function bukaImportSiswaExcel() {
+      if (!adminBolehImportSiswa()) return showToast('Impor data siswa hanya dapat dilakukan Administrator.', true);
+      if (typeof XLSX === 'undefined') return showToast('Library Excel belum termuat. Refresh aplikasi lalu coba kembali.', true);
+      tutupModalImportSiswa();
+      const modal = document.createElement('div');
+      modal.id = 'modal-import-siswa';
+      modal.className = 'fixed inset-0 z-[180] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-5';
+      modal.innerHTML = `
+        <section class="w-full max-w-5xl max-h-[94dvh] overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200 flex flex-col">
+          <header class="flex items-start justify-between gap-4 px-5 py-4 sm:px-6 border-b border-slate-100 bg-slate-50">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0"><i class="fas fa-file-excel"></i></span>
+              <div class="min-w-0"><h3 class="text-lg sm:text-xl font-extrabold text-slate-800">Impor Data Siswa dari Excel</h3><p class="text-xs sm:text-sm text-slate-500 mt-1">Unduh template, isi data siswa, periksa pratinjau, lalu impor sekaligus.</p></div>
+            </div>
+            <button type="button" onclick="tutupModalImportSiswa()" class="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0"><i class="fas fa-times"></i></button>
+          </header>
+          <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                <p class="text-xs font-extrabold text-blue-800 uppercase tracking-wide">Langkah 1</p>
+                <p class="text-sm font-bold text-slate-800 mt-1">Unduh template</p>
+                <button type="button" onclick="unduhTemplateImportSiswa()" class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3 py-2.5 text-sm font-bold"><i class="fas fa-download mr-2"></i>Unduh Template Excel</button>
+              </div>
+              <div class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">Langkah 2</p>
+                <p class="text-sm font-bold text-slate-800 mt-1">Pilih file Excel</p>
+                <input id="file-import-siswa" type="file" accept=".xlsx,.xls" class="block w-full mt-3 text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-600 file:px-3 file:py-2 file:font-bold file:text-white hover:file:bg-emerald-700" onchange="bacaPratinjauImportSiswa(this.files && this.files[0])">
+              </div>
+              <div class="rounded-xl border border-amber-100 bg-amber-50/70 p-4">
+                <p class="text-xs font-extrabold text-amber-800 uppercase tracking-wide">Langkah 3</p>
+                <label for="mode-import-siswa" class="text-sm font-bold text-slate-800 mt-1 block">Jika NISN sudah ada</label>
+                <select id="mode-import-siswa" onchange="perbaruiModePratinjauImportSiswa()" class="w-full mt-3 rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700">
+                  <option value="lewati">Lewati data yang sudah ada</option>
+                  <option value="perbarui">Perbarui data yang sudah ada</option>
+                </select>
+                <p class="text-[11px] text-slate-500 mt-2">Mode perbarui hanya mengganti kolom Excel yang terisi.</p>
+              </div>
+            </div>
+            <div id="import-siswa-info" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+              <i class="fas fa-circle-info text-blue-500 mr-2"></i>Pilih file Excel untuk melihat pratinjau. NISN wajib 10 digit dan harus disimpan sebagai teks.
+            </div>
+            <div id="import-siswa-preview" class="hidden space-y-3">
+              <div id="import-siswa-summary" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+              <div class="rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center gap-3">
+                  <div><h4 class="font-extrabold text-slate-800 text-sm">Pratinjau Data</h4><p class="text-xs text-slate-500 mt-0.5">Maksimal 15 baris pertama ditampilkan.</p></div>
+                  <span id="import-siswa-total" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full"></span>
+                </div>
+                <div class="overflow-x-auto max-h-72">
+                  <table class="min-w-[850px] w-full text-xs text-left"><thead class="sticky top-0 bg-slate-100 text-slate-600"><tr><th class="p-2">No</th><th class="p-2">NISN</th><th class="p-2">Nama</th><th class="p-2">L/P</th><th class="p-2">Kelas</th><th class="p-2">Agama</th><th class="p-2">Status</th></tr></thead><tbody id="import-siswa-preview-body"></tbody></table>
+                </div>
+              </div>
+              <div id="import-siswa-errors" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"></div>
+            </div>
+          </div>
+          <footer class="px-4 sm:px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-between gap-2">
+            <button type="button" onclick="tutupModalImportSiswa()" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100">Tutup</button>
+            <button id="btn-simpan-import-siswa" type="button" onclick="simpanImportSiswaExcel()" disabled class="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"><i class="fas fa-cloud-arrow-up mr-2"></i>Impor Data Siswa</button>
+          </footer>
+        </section>`;
+      modal.addEventListener('click', e => { if (e.target === modal) tutupModalImportSiswa(); });
+      document.body.appendChild(modal);
+    }
+
+    function nilaiTeksImportSiswa(value) {
+      if (value === null || value === undefined) return '';
+      if (value instanceof Date && !isNaN(value.getTime())) {
+        return [value.getFullYear(), String(value.getMonth()+1).padStart(2,'0'), String(value.getDate()).padStart(2,'0')].join('-');
+      }
+      return String(value).trim().replace(/^'/, '');
+    }
+
+    function tanggalImportSiswa(value) {
+      if (value === null || value === undefined || value === '') return '';
+      if (value instanceof Date && !isNaN(value.getTime())) {
+        return [value.getFullYear(), String(value.getMonth()+1).padStart(2,'0'), String(value.getDate()).padStart(2,'0')].join('-');
+      }
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        const p = XLSX.SSF.parse_date_code(value);
+        if (p && p.y && p.m && p.d) return `${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`;
+        throw new Error('Tanggal lahir menggunakan angka tanggal Excel yang tidak valid.');
+      }
+      const s = String(value).trim();
+      if (!s) return '';
+      let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+      m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+      if (m) return `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+      throw new Error('Tanggal lahir harus berformat YYYY-MM-DD atau DD/MM/YYYY.');
+    }
+
+    function normalisasiHeaderImportSiswa(value) {
+      return String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    }
+
+    function bacaPratinjauImportSiswa(file) {
+      if (!file) return;
+      if (!adminBolehImportSiswa()) return showToast('Akses impor hanya untuk Administrator.', true);
+      const info = document.getElementById('import-siswa-info');
+      const btn = document.getElementById('btn-simpan-import-siswa');
+      if (btn) btn.disabled = true;
+      if (info) info.innerHTML = '<i class="fas fa-spinner fa-spin mr-2 text-blue-600"></i>Membaca dan memvalidasi file Excel...';
+      try {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          try {
+            const wb = XLSX.read(new Uint8Array(evt.target.result), {type:'array', cellDates:false});
+            const sheetName = wb.SheetNames.includes('DATA_SISWA') ? 'DATA_SISWA' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            if (!ws) throw new Error('Sheet DATA_SISWA tidak ditemukan.');
+            const matrix = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:true});
+            if (!matrix.length) throw new Error('Sheet Excel tidak memiliki baris judul kolom.');
+            const aliases = {
+              nisn:'NISN', nis:'NIS', namalengkap:'Nama_Lengkap', namasiswa:'Nama_Lengkap', nama:'Nama_Lengkap',
+              jeniskelamin:'Jenis_Kelamin', jk:'Jenis_Kelamin', lp:'Jenis_Kelamin',
+              idkelas:'ID_Kelas', kelas:'ID_Kelas', tempatlahir:'Tempat_Lahir', tanggallahir:'Tanggal_Lahir',
+              agama:'Agama', alamat:'Alamat', namaayah:'Nama_Ayah', namaibu:'Nama_Ibu',
+              alamatortu:'Alamat_Ortu', alamatorangtua:'Alamat_Ortu', pekerjaanortu:'Pekerjaan_Ortu',
+              namawali:'Nama_Wali', alamatwali:'Alamat_Wali', pekerjaanwali:'Pekerjaan_Wali'
+            };
+            const header = matrix[0].map(h => aliases[normalisasiHeaderImportSiswa(h)] || '');
+            const index = {};
+            header.forEach((h,i) => { if (h && index[h] === undefined) index[h] = i; });
+            ['NISN','Nama_Lengkap','Jenis_Kelamin','ID_Kelas','Agama'].forEach(k => {
+              if (index[k] === undefined) throw new Error('Kolom wajib tidak ditemukan: ' + k + '. Gunakan template dari aplikasi dan jangan mengubah judul kolom.');
+            });
+            const kelasList = Array.isArray(state.db.kelas) ? state.db.kelas : [];
+            const siswaExisting = Array.isArray(state.db.siswa) ? state.db.siswa : [];
+            const existingMap = new Map(siswaExisting.map(s => [normalisasiNISNFront(s.NISN), s]));
+            const seen = new Set();
+            const parsed = [];
+            const errors = [];
+            for (let i=1; i<matrix.length; i++) {
+              const row = matrix[i] || [];
+              if (!row.some(v => nilaiTeksImportSiswa(v) !== '')) continue;
+              const get = key => index[key] === undefined ? '' : row[index[key]];
+              const rowNo = i + 1;
+              try {
+                const rawNisn = nilaiTeksImportSiswa(get('NISN')).replace(/\s/g,'');
+                const digits = rawNisn.replace(/\D/g,'');
+                if (!digits) throw new Error('NISN wajib diisi.');
+                if (digits.length > 10) throw new Error('NISN maksimal 10 digit.');
+                const nisn = digits.padStart(10,'0');
+                if (seen.has(nisn)) throw new Error('NISN duplikat di dalam file Excel.');
+                seen.add(nisn);
+                const nama = nilaiTeksImportSiswa(get('Nama_Lengkap'));
+                if (!nama) throw new Error('Nama lengkap wajib diisi.');
+                const jkRaw = nilaiTeksImportSiswa(get('Jenis_Kelamin')).toLowerCase().replace(/\s+/g,' ').trim();
+                const jk = ['l','laki-laki','laki laki','lakilaki','male'].includes(jkRaw) ? 'L'
+                  : ['p','perempuan','female'].includes(jkRaw) ? 'P' : '';
+                if (!jk) throw new Error('Jenis kelamin harus L atau P.');
+                const kelasRaw = nilaiTeksImportSiswa(get('ID_Kelas'));
+                const kls = kelasList.find(k => String(k.ID_Kelas || '').trim().toLowerCase() === kelasRaw.toLowerCase() || String(k.Nama_Kelas || '').trim().toLowerCase() === kelasRaw.toLowerCase());
+                if (!kls) throw new Error('ID kelas tidak ditemukan. Gunakan ID pada sheet DAFTAR_KELAS.');
+                const agama = normalisasiAgamaFront(nilaiTeksImportSiswa(get('Agama')));
+                if (!agama) throw new Error('Agama wajib diisi dengan pilihan yang tersedia.');
+                const data = {
+                  NISN: nisn,
+                  NIS: nilaiTeksImportSiswa(get('NIS')),
+                  Nama_Lengkap: nama,
+                  Jenis_Kelamin: jk,
+                  ID_Kelas: String(kls.ID_Kelas || '').trim(),
+                  Tempat_Lahir: nilaiTeksImportSiswa(get('Tempat_Lahir')),
+                  Tanggal_Lahir: tanggalImportSiswa(get('Tanggal_Lahir')),
+                  Agama: agama,
+                  Alamat: nilaiTeksImportSiswa(get('Alamat')),
+                  Nama_Ayah: nilaiTeksImportSiswa(get('Nama_Ayah')),
+                  Nama_Ibu: nilaiTeksImportSiswa(get('Nama_Ibu')),
+                  Alamat_Ortu: nilaiTeksImportSiswa(get('Alamat_Ortu')),
+                  Pekerjaan_Ortu: nilaiTeksImportSiswa(get('Pekerjaan_Ortu')),
+                  Nama_Wali: nilaiTeksImportSiswa(get('Nama_Wali')),
+                  Alamat_Wali: nilaiTeksImportSiswa(get('Alamat_Wali')),
+                  Pekerjaan_Wali: nilaiTeksImportSiswa(get('Pekerjaan_Wali'))
+                };
+                parsed.push({rowNo, data, existing:existingMap.get(nisn) || null});
+              } catch (errRow) {
+                errors.push(`Baris ${rowNo}: ${errRow.message || 'Data tidak valid.'}`);
+              }
+            }
+            if (!parsed.length && !errors.length) throw new Error('Tidak ada data siswa yang diisi pada sheet DATA_SISWA.');
+            dataPratinjauImportSiswa = {rows:parsed, errors:errors, fileName:file.name};
+            renderPratinjauImportSiswa();
+          } catch (err) {
+            dataPratinjauImportSiswa = null;
+            if (info) info.innerHTML = `<span class="text-rose-700 font-semibold"><i class="fas fa-circle-exclamation mr-2"></i>${escapeHtml(err.message || 'File Excel tidak sesuai.')}</span>`;
+            if (btn) btn.disabled = true;
+          }
+        };
+        reader.onerror = function() {
+          if (info) info.innerHTML = '<span class="text-rose-700 font-semibold">File Excel gagal dibaca.</span>';
+        };
+        reader.readAsArrayBuffer(file);
+      } catch (err) {
+        if (info) info.innerHTML = `<span class="text-rose-700 font-semibold">${escapeHtml(err.message || 'Gagal membaca file.')}</span>`;
+      }
+    }
+
+    function renderPratinjauImportSiswa() {
+      const pack = dataPratinjauImportSiswa;
+      if (!pack) return;
+      const mode = document.getElementById('mode-import-siswa')?.value || 'lewati';
+      const valid = pack.rows || [];
+      const errors = pack.errors || [];
+      const existing = valid.filter(x => x.existing);
+      const newRows = valid.filter(x => !x.existing);
+      const willSave = mode === 'perbarui' ? valid.length : newRows.length;
+      const preview = document.getElementById('import-siswa-preview');
+      const info = document.getElementById('import-siswa-info');
+      const body = document.getElementById('import-siswa-preview-body');
+      const summary = document.getElementById('import-siswa-summary');
+      const errorBox = document.getElementById('import-siswa-errors');
+      const btn = document.getElementById('btn-simpan-import-siswa');
+      if (preview) preview.classList.remove('hidden');
+      if (info) info.innerHTML = `<i class="fas fa-file-circle-check text-emerald-600 mr-2"></i>File <b>${escapeHtml(pack.fileName)}</b> berhasil dibaca. Periksa ringkasan dan data sebelum melanjutkan.`;
+      if (summary) summary.innerHTML = [
+        {label:'Data valid', value:valid.length, card:'border-blue-100 bg-blue-50', labelClass:'text-blue-700', valueClass:'text-blue-800'},
+        {label:'Siswa baru', value:newRows.length, card:'border-emerald-100 bg-emerald-50', labelClass:'text-emerald-700', valueClass:'text-emerald-800'},
+        {label:'Sudah terdaftar', value:existing.length, card:'border-amber-100 bg-amber-50', labelClass:'text-amber-700', valueClass:'text-amber-800'},
+        {label:'Baris bermasalah', value:errors.length, card:'border-rose-100 bg-rose-50', labelClass:'text-rose-700', valueClass:'text-rose-800'}
+      ].map(x => `<div class="rounded-xl border ${x.card} p-3"><p class="text-[10px] uppercase font-extrabold ${x.labelClass}">${x.label}</p><p class="text-2xl font-extrabold ${x.valueClass} mt-1">${x.value}</p></div>`).join('');
+      if (body) body.innerHTML = valid.slice(0,15).map((x,i) => {
+        const action = x.existing ? (mode === 'perbarui' ? 'Akan diperbarui' : 'Dilewati (sudah ada)') : 'Siswa baru';
+        const cls = x.existing ? (mode === 'perbarui' ? 'text-amber-700 bg-amber-50' : 'text-slate-600 bg-slate-100') : 'text-emerald-700 bg-emerald-50';
+        return `<tr class="border-t border-slate-100"><td class="p-2">${i+1}</td><td class="p-2 font-mono">${escapeHtml(x.data.NISN)}</td><td class="p-2 font-semibold">${escapeHtml(x.data.Nama_Lengkap)}</td><td class="p-2">${x.data.Jenis_Kelamin}</td><td class="p-2">${escapeHtml(x.data.ID_Kelas)}</td><td class="p-2">${escapeHtml(x.data.Agama)}</td><td class="p-2"><span class="rounded-full px-2 py-1 font-bold ${cls}">${action}</span></td></tr>`;
+      }).join('');
+      const total = document.getElementById('import-siswa-total');
+      if (total) total.textContent = `${valid.length} baris valid`;
+      if (errorBox) {
+        errorBox.classList.toggle('hidden', !errors.length);
+        errorBox.innerHTML = errors.length ? `<p class="font-extrabold mb-1">Perbaiki kesalahan berikut sebelum impor:</p><ul class="list-disc pl-5 space-y-1">${errors.slice(0,12).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>${errors.length > 12 ? `<p class="mt-1">Dan ${errors.length-12} kesalahan lainnya.</p>` : ''}` : '';
+      }
+      if (btn) {
+        btn.disabled = errors.length > 0 || willSave === 0;
+        btn.innerHTML = `<i class="fas fa-cloud-arrow-up mr-2"></i>Impor ${willSave} Siswa`;
+      }
+    }
+
+    function perbaruiModePratinjauImportSiswa() {
+      if (dataPratinjauImportSiswa) renderPratinjauImportSiswa();
+    }
+
+    function simpanImportSiswaExcel() {
+      if (!adminBolehImportSiswa()) return showToast('Akses impor hanya untuk Administrator.', true);
+      const pack = dataPratinjauImportSiswa;
+      if (!pack) return showToast('Pilih dan periksa file Excel terlebih dahulu.', true);
+      if (pack.errors.length) return showToast('Perbaiki kesalahan pada file Excel sebelum impor.', true);
+      const mode = document.getElementById('mode-import-siswa')?.value || 'lewati';
+      const toSave = pack.rows; // Server menghitung sendiri data yang dilewati atau diperbarui.
+      if (!toSave.length) return showToast('Tidak ada siswa baru untuk diimpor.', true);
+      const payload = toSave.map(x => ({...x.data, NISN_LAMA: x.existing ? x.data.NISN : ''}));
+      const btn = document.getElementById('btn-simpan-import-siswa');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mengimpor...'; }
+      showLoading(true, `Mengimpor ${payload.length} data siswa ke database...`);
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoading(false);
+          if (!res || !res.success) {
+            showToast((res && res.message) || 'Impor data siswa gagal.', true);
+            if (btn) { btn.disabled = false; renderPratinjauImportSiswa(); }
+            return;
+          }
+          tutupModalImportSiswa();
+          showToast(res.message || 'Impor data siswa berhasil.');
+          // Muat ulang data setelah operasi batch selesai; Worker menyinkronkan sheet Siswa.
+          setTimeout(() => fetchData(true), 900);
+        })
+        .withFailureHandler(err => {
+          showLoading(false);
+          showToast('Impor data siswa gagal: ' + ((err && err.message) || 'Kesalahan server.'), true);
+          if (btn) { btn.disabled = false; renderPratinjauImportSiswa(); }
+        })
+        // Aksi simpanSiswa mendukung objek tunggal (form) dan array (impor Excel).
+        .simpanSiswa(payload, mode);
+    }
+
     function bukaModalSiswa(nisn = null) {
       const modal = document.getElementById('modal-siswa');
       modal.classList.remove('hidden'); 
