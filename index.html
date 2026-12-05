@@ -311,9 +311,28 @@
         border: 1px solid #000 !important;
       }
 
-      /* Tanda tangan Kepala Sekolah sedikit digeser ke kanan agar tidak mepet tepi kertas */
+      /* Posisi tanda tangan leger: kedua blok rata tengah pada masing-masing
+         setengah halaman agar seimbang seperti dokumen resmi. Aturan ini
+         berlaku untuk leger per siswa maupun leger massal. */
+      #print-area.leger-print table.leger-signature {
+        width: 281mm !important;
+        max-width: 281mm !important;
+        min-width: 281mm !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        table-layout: fixed !important;
+      }
+
+      #print-area.leger-print table.leger-signature td {
+        width: 50% !important;
+        text-align: center !important;
+        vertical-align: top !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+
       #print-area.leger-print .kepala-signature {
-        padding-left: 15mm !important;
+        padding-left: 0 !important;
       }
     }
     
@@ -1843,7 +1862,7 @@
         <div class="login-orb text-white w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-5 transform rotate-3">
           <i class="fas fa-shield-alt text-4xl -rotate-3"></i>
         </div>
-        <h1 class="login-title text-3xl font-extrabold tracking-tight">E-Raport KM V.2027</h1>
+        <h1 class="login-title text-3xl font-extrabold tracking-tight">E-Raport KM Versi 2027</h1>
         <p class="login-subtitle text-sm font-bold mt-2 uppercase tracking-wide">Aplikasi Raport Kurikulum Merdeka<br>SMP NEGERI 3 BUKIT RAYA</p>
         <p class="login-caption text-xs font-medium mt-2">Sistem Penilaian Akademik Terpadu<br>Desain Ahmad Ramlan</p>
       </div>
