@@ -3964,24 +3964,93 @@
 
 
     // ============================================================
-    // TAMBAHAN SAJA: IMPORT NILAI EXCEL
+    // IMPORT / TEMPLATE EXCEL NILAI - SINKRON DENGAN FORM TERBARU
+    // Impor mengisi kontrol form yang sedang aktif, lalu memakai
+    // simpanNilai(tipe) yang sama seperti tombol Simpan pada aplikasi.
     // ============================================================
+    function teksExcelNilai(v) {
+      return String(v == null ? '' : v).trim();
+    }
+
+    function angkaExcelNilai(v) {
+      if (v === null || v === undefined || String(v).trim() === '') return '';
+      if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+      let t = String(v).trim().replace(/\s/g, '');
+      if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+      else t = t.replace(',', '.');
+      const n = Number(t);
+      return Number.isFinite(n) ? String(n) : '';
+    }
+
+    function namaKelasUntukTemplateExcel(idKelas) {
+      const k = (state.db.kelas || []).find(x =>
+        String(x.ID_Kelas || '').trim() === String(idKelas || '').trim()
+      );
+      return k ? String(k.Nama_Kelas || k.ID_Kelas || '') : String(idKelas || '');
+    }
+
+    function dataIdentitasSiswaTemplateExcel(tr) {
+      const nisn = normalisasiNISNFront(tr && tr.getAttribute('data-nisn') || '');
+      const siswa = (state.db.siswa || []).find(x => normalisasiNISNFront(x.NISN) === nisn) || {};
+      const idKelas = String((tr && tr.getAttribute('data-kelas')) || siswa.ID_Kelas || '').trim();
+      return {
+        NISN: String(siswa.NISN || (tr && tr.getAttribute('data-nisn')) || ''),
+        NIS: String(siswa.NIS || ''),
+        Nama_Lengkap: String(siswa.Nama_Lengkap || tr?.querySelector('td:nth-child(2)')?.textContent || '' ).trim(),
+        Jenis_Kelamin: String(siswa.Jenis_Kelamin || ''),
+        ID_Kelas: idKelas,
+        Nama_Kelas: namaKelasUntukTemplateExcel(idKelas)
+      };
+    }
+
+    function barisTerlihatUntukTemplateExcel(selector) {
+      return Array.from(document.querySelectorAll(selector)).filter(tr =>
+        tr.style.display !== 'none' && tr.querySelector('[data-nisn], .val-s1, .val-subdim, .val-predikat')
+      );
+    }
+
+    function buatPetunjukTemplateNilaiExcel(tipe, konteks, instruksi) {
+      const rows = [
+        ['TEMPLATE INPUT NILAI E-RAPOR KURIKULUM MERDEKA'],
+        ['Jenis penilaian', tipe],
+        ['Sekolah', String((state.db.pengaturan || {}).Nama_Sekolah || 'Satuan Pendidikan')],
+        ['Tahun Ajaran', String(state.filter.ta || '')],
+        ['Semester', String(state.filter.sm || '')],
+        ['Kelas', konteks.kelas || '-'],
+        ['Mata Pelajaran / Kegiatan', konteks.mapel || konteks.kegiatan || '-'],
+        ['Petunjuk penggunaan', 'Isi hanya kolom input. Jangan mengubah NISN, identitas siswa, kelas, periode, atau nama kolom.'],
+        ['Cara mengimpor', 'Simpan file sebagai .xlsx. Pada aplikasi buka tab penilaian yang sama, pilih kelas/mapel/kegiatan yang sama, klik Import dari Excel, lalu pilih file ini.'],
+        ['Penyimpanan', 'Setelah file dibaca, aplikasi mengisi form dan menjalankan validasi serta proses Simpan yang sama seperti input langsung di aplikasi.'],
+        ...instruksi.map((x, i) => ['Catatan ' + (i + 1), x])
+      ];
+      return XLSX.utils.aoa_to_sheet(rows);
+    }
+
+    function siapkanWorkbookTemplateNilaiExcel(tipe, ws, instruksi, konteks, namaFile) {
+      ws['!autofilter'] = { ref: XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0, (XLSX.utils.decode_range(ws['!ref'] || 'A1:A1').e.r)),c:XLSX.utils.decode_range(ws['!ref'] || 'A1:A1').e.c}}) };
+      const wb = XLSX.utils.book_new();
+      const panduan = buatPetunjukTemplateNilaiExcel(tipe, konteks, instruksi);
+      panduan['!cols'] = [{wch:26},{wch:105}];
+      XLSX.utils.book_append_sheet(wb, panduan, 'PETUNJUK');
+      XLSX.utils.book_append_sheet(wb, ws, 'DATA_INPUT');
+      wb.Workbook = wb.Workbook || {};
+      wb.Workbook.CalcPr = { calcMode:'auto', fullCalcOnLoad:true, forceFullCalc:true };
+      XLSX.writeFile(wb, namaFile);
+    }
+
     function bukaImportNilaiExcel(tipe) {
       const lama = document.getElementById('input-import-nilai-excel');
       if (lama) lama.remove();
-
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = '.xlsx,.xls';
       input.id = 'input-import-nilai-excel';
       input.style.display = 'none';
-
       input.onchange = function(e) {
         const file = e.target.files && e.target.files[0];
         if (file) prosesImportNilaiExcel(file, tipe);
         input.remove();
       };
-
       document.body.appendChild(input);
       input.click();
     }
@@ -3991,127 +4060,293 @@
         showToast('Library Excel belum termuat. Silakan refresh aplikasi lalu coba lagi.', true);
         return;
       }
-
-      showLoading(true, 'Membaca file Excel...');
+      showLoading(true, 'Memeriksa dan mencocokkan file Excel dengan form...');
       const reader = new FileReader();
-
       reader.onload = function(e) {
         try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+          const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array', cellDates:false});
           if (!wb.SheetNames.length) throw new Error('Sheet Excel tidak ditemukan.');
+          const sheetName = wb.SheetNames.includes('DATA_INPUT') ? 'DATA_INPUT' : wb.SheetNames[0];
+          const ws = wb.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(ws, {defval:'', raw:true}).filter(r =>
+            Object.keys(r || {}).some(k => teksExcelNilai(r[k]) !== '')
+          );
+          if (!rows.length) throw new Error('Tidak ada baris data pada sheet DATA_INPUT.');
 
-          const target = tipe === 'Intra'
-            ? 'Template_Intrakurikuler'
-            : tipe === 'Koko'
-              ? 'Template_Kokurikuler'
-              : 'Template_Ekstrakurikuler';
-
-          const sheetName = wb.SheetNames.includes(target) ? target : wb.SheetNames[0];
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {defval:'', raw:false});
-          if (!rows.length) throw new Error('Tidak ada data pada file Excel.');
-
-          const ta = state.filter.ta || '';
-          const sm = state.filter.sm || '';
-          const payload = [];
-
-          rows.forEach(function(r) {
-            const nisn = String(r.NISN || '').trim();
-            if (!nisn) return;
-
-            if (tipe === 'Intra') {
-              const mapel = String(r.Mata_Pelajaran || '').trim() ||
-                String((document.getElementById('input-mapel') || {}).value || '').trim();
-
-              payload.push({
-                NISN: nisn, Mata_Pelajaran: mapel,
-                Tahun_Ajaran: String(r.Tahun_Ajaran || '').trim() || ta,
-                Semester: String(r.Semester || '').trim() || sm,
-                S1:r.S1, S2:r.S2, S3:r.S3, S4:r.S4, S5:r.S5,
-                S6:r.S6, S7:r.S7, S8:r.S8, S9:r.S9, S10:r.S10,
-                Non_Tes:r.Non_Tes, Tes:r.Tes, Nilai_Akhir:r.Nilai_Akhir,
-                Capaian_Tercapai:r.Capaian_Tercapai || '',
-                Capaian_Perlu_Peningkatan:r.Capaian_Perlu_Peningkatan || ''
-              });
-            } else if (tipe === 'Koko') {
-              payload.push({
-                NISN: nisn,
-                Dimensi_P5:String(r.Dimensi_P5 || '').trim() ||
-                  String((document.getElementById('input-dimensi') || {}).value || '').split(';')[0].trim(),
-                Tema_Projek:String(r.Tema_Projek || '').trim() ||
-                  String((document.getElementById('input-tema') || {}).value || '').trim(),
-                Tahun_Ajaran:String(r.Tahun_Ajaran || '').trim() || ta,
-                Semester:String(r.Semester || '').trim() || sm,
-                Capaian:String(r.Capaian || '').trim(),
-                Deskripsi:String(r.Deskripsi || '')
-              });
-            } else {
-              payload.push({
-                NISN:nisn,
-                Nama_Ekskul:String(r.Nama_Ekskul || '').trim() ||
-                  String((document.getElementById('input-ekskul') || {}).value || '').trim(),
-                Tahun_Ajaran:String(r.Tahun_Ajaran || '').trim() || ta,
-                Semester:String(r.Semester || '').trim() || sm,
-                Predikat:String(r.Predikat || '').trim(),
-                Deskripsi:String(r.Deskripsi || '')
-              });
-            }
-          });
-
-          if (!payload.length) throw new Error('Tidak ada baris dengan NISN yang dapat diimpor.');
-          if (tipe === 'Intra' && payload.some(x => !x.Mata_Pelajaran))
-            throw new Error('Mata Pelajaran belum dipilih/diisi.');
-          if (tipe === 'Koko' && payload.some(x => !x.Dimensi_P5 || !x.Tema_Projek))
-            throw new Error('Dimensi P5 dan Tema Projek wajib diisi.');
-          if (tipe === 'Ekstra' && payload.some(x => !x.Nama_Ekskul))
-            throw new Error('Nama Ekstrakurikuler wajib diisi.');
-
-          let dbSheet, keys;
-          if (tipe === 'Intra') {
-            dbSheet = 'NilaiIntra';
-            keys = ['NISN','Mata_Pelajaran','Tahun_Ajaran','Semester'];
-          } else if (tipe === 'Koko') {
-            dbSheet = 'NilaiKoko';
-            keys = ['NISN','Dimensi_P5','Tahun_Ajaran','Semester'];
-          } else {
-            dbSheet = 'NilaiEkstra';
-            keys = ['NISN','Nama_Ekskul','Tahun_Ajaran','Semester'];
-          }
-
-          payload.forEach(function(item) {
-            item._Username_Pengisi = state.user.username;
-            item._Mapel_Pengisi = String((document.getElementById('input-mapel') || {}).value || '').trim();
-          });
-
-          showLoading(true, 'Menyimpan nilai hasil import...');
-
-          google.script.run
-            .withSuccessHandler(function(res) {
-              showLoading(false);
-              if (res && res.success) {
-                showToast('Import Excel berhasil: ' + payload.length + ' data diproses.', false);
-                setTimeout(() => fetchData(true), 800);
-              } else {
-                showToast((res && res.message) || 'Import gagal disimpan.', true);
-              }
-            })
-            .withFailureHandler(function(err) {
-              showLoading(false);
-              showToast('Gagal import Excel: ' + ((err && err.message) || 'Error server.'), true);
-            })
-            .simpanBatchData(dbSheet, payload, keys);
-
+          if (tipe === 'Intra') prosesImportExcelIntrakurikuler(rows);
+          else if (tipe === 'Koko') prosesImportExcelKokurikuler(rows);
+          else if (tipe === 'Ekstra') prosesImportExcelEkstrakurikuler(rows);
+          else throw new Error('Jenis penilaian tidak dikenali.');
         } catch(err) {
           showLoading(false);
-          showToast('Import Excel gagal: ' + (err.message || 'Format tidak sesuai.'), true);
+          showToast('Import Excel gagal: ' + (err && err.message ? err.message : 'Format tidak sesuai.'), true);
         }
       };
-
       reader.onerror = function() {
         showLoading(false);
         showToast('File Excel tidak dapat dibaca.', true);
       };
-
       reader.readAsArrayBuffer(file);
+    }
+
+    function validasiBarisExcelKeForm(rows, selector, label) {
+      const formRows = barisTerlihatUntukTemplateExcel(selector);
+      if (!formRows.length) throw new Error('Tidak ada baris siswa yang tampil pada form ' + label + '.');
+      const formMap = new Map();
+      formRows.forEach(tr => formMap.set(normalisasiNISNFront(tr.getAttribute('data-nisn')), tr));
+      const hasil = [];
+      const seen = new Set();
+      rows.forEach((r, i) => {
+        const nisnRaw = teksExcelNilai(r.NISN);
+        if (!nisnRaw) throw new Error('NISN kosong pada baris Excel ' + (i + 2) + '.');
+        const nisn = normalisasiNISNFront(nisnRaw);
+        if (seen.has(nisn)) throw new Error('NISN ' + nisnRaw + ' tercatat lebih dari satu kali pada file Excel.');
+        seen.add(nisn);
+        const tr = formMap.get(nisn);
+        if (!tr) throw new Error('NISN ' + nisnRaw + ' tidak terdapat pada daftar siswa yang sedang tampil. Periksa filter kelas dan penugasan akun.');
+        const identitas = dataIdentitasSiswaTemplateExcel(tr);
+        if (teksExcelNilai(r.ID_Kelas) && teksExcelNilai(r.ID_Kelas) !== identitas.ID_Kelas) {
+          throw new Error('Kelas pada Excel tidak sesuai untuk NISN ' + nisnRaw + '.');
+        }
+        if (teksExcelNilai(r.Tahun_Ajaran) && teksExcelNilai(r.Tahun_Ajaran) !== String(state.filter.ta || '')) {
+          throw new Error('Tahun ajaran pada Excel tidak sesuai dengan periode aplikasi.');
+        }
+        if (teksExcelNilai(r.Semester) && teksExcelNilai(r.Semester).toLowerCase() !== String(state.filter.sm || '').toLowerCase()) {
+          throw new Error('Semester pada Excel tidak sesuai dengan periode aplikasi.');
+        }
+        hasil.push({row:r, tr:tr, identitas:identitas, nisn:nisn});
+      });
+      return hasil;
+    }
+
+    function statusTPDariExcelNilai(value) {
+      const v = teksExcelNilai(value).toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+      if (!v) return '';
+      if (['tercapai','terpenuhi','ya','1','true'].includes(v)) return 'tercapai';
+      if (['perlu bimbingan','tidak tercapai','belum tercapai','tidak','0','false'].includes(v)) return 'tidak';
+      throw new Error('Status TP harus berisi Tercapai, Perlu Bimbingan, atau dikosongkan.');
+    }
+
+    function indeksTPDariTeksExcelNilai(teks, daftar) {
+      const items = teksExcelNilai(teks).split(/[;|\n]/).map(x => x.trim()).filter(Boolean);
+      return items.map(item => {
+        const found = daftar.find(tp => tp.teks.toLowerCase() === item.toLowerCase());
+        return found ? found.index : null;
+      }).filter(Boolean);
+    }
+
+    function prosesImportExcelIntrakurikuler(rows) {
+      const kelas = teksExcelNilai(document.getElementById('filter-kelas-nilai')?.value);
+      const mapel = teksExcelNilai(document.getElementById('input-mapel')?.value);
+      if (!mapel) throw new Error('Pilih mata pelajaran pada form terlebih dahulu.');
+      if (!kelas || kelas === 'all') throw new Error('Pilih satu kelas pada Filter Kelas sebelum mengimpor nilai. Daftar TP tersimpan per kelas dan mata pelajaran.');
+      const formRows = validasiBarisExcelKeForm(rows, '#tbl-nilai-intra tr[data-nisn]', 'Intrakurikuler');
+      const tpMaster = Array.from({length:10}, (_,i) => ({index:i+1, teks:teksExcelNilai(document.getElementById('master-tp-' + (i+1))?.value)})).filter(x => x.teks);
+      const ops = [];
+      let adaNilaiAngka = false;
+
+      formRows.forEach(x => {
+        const r = x.row;
+        if (teksExcelNilai(r.Mata_Pelajaran) && !mapelSama(teksExcelNilai(r.Mata_Pelajaran), mapel)) {
+          throw new Error('Mata pelajaran pada Excel tidak sesuai dengan pilihan form: ' + mapel + '.');
+        }
+        const nums = {};
+        for (let i=1;i<=10;i++) nums['S'+i] = angkaExcelNilai(r['S'+i]);
+        nums.Non_Tes = angkaExcelNilai(r.Non_Tes);
+        nums.Tes = angkaExcelNilai(r.Tes);
+        if (Object.values(nums).some(v => v !== '')) adaNilaiAngka = true;
+
+        for (let i=1;i<=10;i++) {
+          const punyaKolomTP = Object.prototype.hasOwnProperty.call(r, 'TP'+i);
+          const dariFile = teksExcelNilai(r['TP'+i]);
+          const dariForm = teksExcelNilai(document.getElementById('master-tp-' + i)?.value);
+          if (punyaKolomTP && dariFile.toLowerCase() !== dariForm.toLowerCase()) {
+            throw new Error('Isi TP' + i + ' pada Excel berbeda dari Master TP di aplikasi. Simpan atau muat Master TP yang sama terlebih dahulu, lalu unduh ulang template.');
+          }
+        }
+
+        let ya = [], tidak = [];
+        const punyaStatusKolom = Array.from({length:10}, (_,i) => Object.prototype.hasOwnProperty.call(r, 'Status_TP' + (i+1))).some(Boolean);
+        if (punyaStatusKolom) {
+          for (let i=1;i<=10;i++) {
+            const st = statusTPDariExcelNilai(r['Status_TP'+i]);
+            if (st === 'tercapai') ya.push(i);
+            if (st === 'tidak') tidak.push(i);
+          }
+        } else {
+          ya = indeksTPDariTeksExcelNilai(r.Capaian_Tercapai, tpMaster);
+          tidak = indeksTPDariTeksExcelNilai(r.Capaian_Perlu_Peningkatan, tpMaster);
+        }
+        if (ya.length > 3 || tidak.length > 3) throw new Error('Maksimal 3 TP pada kategori Tercapai dan 3 TP pada kategori Perlu Bimbingan.');
+        if (ya.some(i => tidak.includes(i))) throw new Error('TP yang sama tidak boleh dipilih pada dua kategori.');
+        const masterIndex = new Set(tpMaster.map(tp => tp.index));
+        if ([...ya, ...tidak].some(i => !masterIndex.has(i))) {
+          throw new Error('Ada Status_TP yang dipilih tetapi teks TP terkait belum tersedia pada Master TP di aplikasi. Muat atau simpan Master TP terlebih dahulu.');
+        }
+        ops.push({tr:x.tr, nisn:x.nisn, nums:nums, ya:ya, tidak:tidak, legacyYa:teksExcelNilai(r.Capaian_Tercapai), legacyTidak:teksExcelNilai(r.Capaian_Perlu_Peningkatan)});
+      });
+
+      if (!adaNilaiAngka) throw new Error('Belum ada nilai angka pada kolom S1–S10, Non_Tes, atau Tes. Nilai Rapor dihitung otomatis oleh aplikasi.');
+
+      ops.forEach(o => {
+        for (let i=1;i<=10;i++) {
+          const el = o.tr.querySelector('.val-s'+i);
+          if (el) el.value = o.nums['S'+i];
+        }
+        const elNT = o.tr.querySelector('.val-ntes');
+        const elTes = o.tr.querySelector('.val-tes');
+        if (elNT) elNT.value = o.nums.Non_Tes;
+        if (elTes) elTes.value = o.nums.Tes;
+        renderPilihanTPBaris(o.tr, o.ya, o.tidak);
+        o.tr.dataset.tpPilihanTersimpan = '1';
+        if (!o.ya.length && !o.tidak.length) {
+          if (o.tr.querySelector('.val-tercapai')) o.tr.querySelector('.val-tercapai').value = o.legacyYa;
+          if (o.tr.querySelector('.val-perlu')) o.tr.querySelector('.val-perlu').value = o.legacyTidak;
+        }
+        hitungNilai(o.nisn);
+      });
+      showLoading(false);
+      showToast('Data Excel cocok dengan form Intrakurikuler. Aplikasi melanjutkan melalui proses Simpan yang sama.', false);
+      simpanNilai('Intra');
+    }
+
+    function headerCapaianSubdimensiExcel(dimensi, subdimensi) {
+      return 'Capaian - ' + String(dimensi || '').trim() + ' - ' + String(subdimensi || '').trim();
+    }
+
+    function daftarSubdimensiAktifFormKoko() {
+      const first = document.querySelector('#tbl-nilai-koko tr[data-nisn]');
+      if (!first) return [];
+      return Array.from(first.querySelectorAll('.val-subdim')).map(el => ({
+        Dimensi: normalisasiDimensiProfilFront(el.dataset.dimensi || ''),
+        Subdimensi: teksExcelNilai(el.dataset.subdimensi),
+        Header: headerCapaianSubdimensiExcel(el.dataset.dimensi, el.dataset.subdimensi)
+      }));
+    }
+
+    function prosesImportExcelKokurikuler(rows) {
+      const kelas = teksExcelNilai(document.getElementById('filter-kelas-koko')?.value);
+      const idProjek = teksExcelNilai(document.getElementById('input-kelompok-p5')?.value);
+      const tema = teksExcelNilai(document.getElementById('input-tema')?.value);
+      if (!kelas) throw new Error('Pilih kelas pada form Kokurikuler terlebih dahulu.');
+      if (!idProjek || !tema) throw new Error('Pilih kelompok projek yang benar sebelum mengimpor.');
+      const mapping = daftarSubdimensiAktifFormKoko();
+      if (!mapping.length) throw new Error('Pemetaan subdimensi kelompok belum dimuat.');
+      const headerExcel = Object.keys(rows[0] || {});
+      const kolomSubdimensiHilang = mapping.filter(m => !headerExcel.includes(m.Header));
+      if (kolomSubdimensiHilang.length) {
+        throw new Error('File ini masih memakai template Kokurikuler lama. Unduh ulang Template Excel dari form Kokurikuler yang sudah memilih kelompok projek agar setiap subdimensi memiliki kolom tersendiri.');
+      }
+      const formRows = validasiBarisExcelKeForm(rows, '#tbl-nilai-koko tr[data-nisn]', 'Kokurikuler');
+      const groupRows = (state.db.kelompokProjek || []).filter(x => String(x.ID_Projek) === idProjek);
+      const ops = [];
+      formRows.forEach(x => {
+        const r = x.row;
+        if (teksExcelNilai(r.ID_Projek) && teksExcelNilai(r.ID_Projek) !== idProjek) throw new Error('ID kelompok pada Excel tidak sesuai dengan kelompok yang dipilih.');
+        if (teksExcelNilai(r.Tema_Projek) && teksExcelNilai(r.Tema_Projek) !== tema) throw new Error('Tema projek pada Excel tidak sesuai dengan kelompok yang dipilih.');
+        if (!groupRows.some(g => normalisasiNISNFront(g.NISN) === x.nisn)) throw new Error('Siswa NISN ' + x.nisn + ' bukan anggota kelompok projek yang sedang dipilih.');
+        const levels = mapping.map(m => {
+          const value = teksExcelNilai(r[m.Header]);
+          if (!['Berkembang','Cakap','Mahir'].includes(value)) {
+            throw new Error('Isi tingkat capaian ' + m.Dimensi + ' / ' + m.Subdimensi + ' untuk NISN ' + x.nisn + '. Pilihan: Berkembang, Cakap, atau Mahir.');
+          }
+          return {Dimensi:m.Dimensi, Subdimensi:m.Subdimensi, Capaian:value};
+        });
+        ops.push({tr:x.tr, levels:levels, note:teksExcelNilai(r.Catatan_Proses)});
+      });
+
+      // Kelompok yang dipilih harus diimpor lengkap agar sejalan dengan validasi form.
+      const visibleNisn = new Set(barisTerlihatUntukTemplateExcel('#tbl-nilai-koko tr[data-nisn]').map(tr => normalisasiNISNFront(tr.getAttribute('data-nisn'))));
+      const importedNisn = new Set(ops.map(x => normalisasiNISNFront(x.tr.getAttribute('data-nisn'))));
+      if (visibleNisn.size !== importedNisn.size || [...visibleNisn].some(n => !importedNisn.has(n))) {
+        throw new Error('Template Kokurikuler harus memuat seluruh anggota kelompok yang sedang tampil. Unduh ulang template dari form kelompok ini.');
+      }
+
+      ops.forEach(o => {
+        o.levels.forEach(level => {
+          const select = Array.from(o.tr.querySelectorAll('.val-subdim')).find(el =>
+            normalisasiDimensiProfilFront(el.dataset.dimensi) === level.Dimensi && teksExcelNilai(el.dataset.subdimensi) === level.Subdimensi
+          );
+          if (select) {
+            select.value = level.Capaian;
+            perbaruiDeskripsiSubdimensi(select);
+          }
+        });
+        const note = o.tr.querySelector('.val-catatan-proses');
+        if (note) {
+          note.value = o.note;
+          note.dataset.catatanGenerated = '';
+          note.dataset.catatanManual = o.note ? '1' : '0';
+        }
+        if (!o.note) perbaruiCatatanProsesOtomatisKoko(o.tr, true);
+      });
+      showLoading(false);
+      showToast('Capaian subdimensi dan Catatan Proses sudah dimasukkan ke form Kokurikuler. Menjalankan validasi Simpan.', false);
+      simpanNilai('Koko');
+    }
+
+    function prosesImportExcelEkstrakurikuler(rows) {
+      const kelas = teksExcelNilai(document.getElementById('filter-kelas-ekstra')?.value);
+      const ekskul = teksExcelNilai(document.getElementById('input-ekskul')?.value);
+      if (!kelas) throw new Error('Pilih satu kelas pada form Ekstrakurikuler terlebih dahulu.');
+      if (!ekskul) throw new Error('Pilih nama Ekstrakurikuler pada form terlebih dahulu.');
+      const formRows = validasiBarisExcelKeForm(rows, '#tbl-nilai-ekstra tr[data-nisn]', 'Ekstrakurikuler');
+      const visibleRows = barisTerlihatUntukTemplateExcel('#tbl-nilai-ekstra tr[data-nisn]');
+      const ops = formRows.map(x => {
+        const r = x.row;
+        if (teksExcelNilai(r.Nama_Ekskul) && teksExcelNilai(r.Nama_Ekskul) !== ekskul) throw new Error('Nama Ekstrakurikuler pada Excel tidak sesuai dengan pilihan form.');
+        const predikat = teksExcelNilai(r.Predikat) || 'Baik';
+        if (!['Sangat Baik','Baik','Cukup','Kurang'].includes(predikat)) throw new Error('Predikat Ekstrakurikuler harus Sangat Baik, Baik, Cukup, atau Kurang.');
+        return {tr:x.tr, predikat:predikat, deskripsi:teksExcelNilai(r.Deskripsi)};
+      });
+      const visibleNisn = new Set(visibleRows.map(tr => normalisasiNISNFront(tr.getAttribute('data-nisn'))));
+      const importedNisn = new Set(ops.map(x => normalisasiNISNFront(x.tr.getAttribute('data-nisn'))));
+      if (visibleNisn.size !== importedNisn.size || [...visibleNisn].some(n => !importedNisn.has(n))) {
+        throw new Error('Template Ekstrakurikuler harus memuat seluruh siswa yang terdaftar pada kegiatan yang dipilih. Unduh ulang template dari form ini.');
+      }
+      ops.forEach(o => {
+        const predikat = o.tr.querySelector('.val-predikat');
+        const deskripsi = o.tr.querySelector('.val-desc');
+        if (predikat) predikat.value = o.predikat;
+        if (deskripsi) deskripsi.value = o.deskripsi;
+      });
+      showLoading(false);
+      showToast('Data Excel sudah dimasukkan ke form Ekstrakurikuler. Menjalankan validasi Simpan.', false);
+      simpanNilai('Ekstra');
+    }
+
+    function statusTPUntukTemplateExcel(tr) {
+      const ya = [];
+      const tidak = [];
+      for (let i=1;i<=10;i++) {
+        if (tr.querySelector(`.tp-checkbox[data-status="tercapai"][data-tp-index="${i}"]`)?.checked) ya.push(i);
+        if (tr.querySelector(`.tp-checkbox[data-status="tidak"][data-tp-index="${i}"]`)?.checked) tidak.push(i);
+      }
+      let legacyYa = teksExcelNilai(tr.querySelector('.val-tercapai')?.value);
+      let legacyTidak = teksExcelNilai(tr.querySelector('.val-perlu')?.value);
+      const status = Array(10).fill('');
+      if (ya.length || tidak.length) {
+        ya.forEach(i => status[i-1] = 'Tercapai');
+        tidak.forEach(i => status[i-1] = 'Perlu Bimbingan');
+        return {status:status, legacyYa:'', legacyTidak:''};
+      }
+      const master = daftarTPMaster();
+      const mapLegacy = value => {
+        const parts = teksExcelNilai(value).split(/[;|\n]/).map(x => x.trim()).filter(Boolean);
+        if (!parts.length) return {valid:true, indices:[]};
+        const indices = parts.map(part => master.find(tp => tp.teks.toLowerCase() === part.toLowerCase())?.index || null);
+        return {valid:indices.every(Boolean), indices:indices.filter(Boolean)};
+      };
+      const mapYa = mapLegacy(legacyYa);
+      const mapTidak = mapLegacy(legacyTidak);
+      if (mapYa.valid && mapTidak.valid && mapYa.indices.length <= 3 && mapTidak.indices.length <= 3 &&
+          !mapYa.indices.some(i => mapTidak.indices.includes(i))) {
+        mapYa.indices.forEach(i => status[i-1] = 'Tercapai');
+        mapTidak.indices.forEach(i => status[i-1] = 'Perlu Bimbingan');
+        legacyYa = '';
+        legacyTidak = '';
+      }
+      return {status:status, legacyYa:legacyYa, legacyTidak:legacyTidak};
     }
 
     function unduhTemplateNilaiExcel(tipe) {
@@ -4120,204 +4355,144 @@
         return;
       }
 
-      // ============================================================
-      // TEMPLATE IMPORT NILAI:
-      // Selain header, template langsung diisi data peserta didik
-      // sesuai Filter Kelas dan Mata Pelajaran yang sedang dipilih.
-      // Bagian import lama tetap membaca kolom nilai yang sama.
-      // ============================================================
-      const filterKelasEl = document.getElementById('filter-kelas-nilai');
-      const mapelEl = document.getElementById('input-mapel');
-
-      const filterKelas = filterKelasEl
-        ? String(filterKelasEl.value || '').trim()
-        : 'all';
-
-      const mapelTerpilih = mapelEl
-        ? String(mapelEl.value || '').trim()
-        : '';
-
-      if (tipe === 'Intra' && !mapelTerpilih) {
-        showToast('Silakan pilih Mata Pelajaran terlebih dahulu sebelum mengunduh template.', true);
-        return;
-      }
-
-      // Ambil daftar kelas yang sedang tersedia bagi akun aktif.
-      let kelasTersedia = state.db.kelas || [];
-      const role = String(state.user && state.user.role || '').trim().toLowerCase();
-
-      if (tipe === 'Koko' || tipe === 'Ekstra') {
-        if (role === 'wali kelas') {
-          kelasTersedia = kelasTersedia.filter(k =>
-            String(k.Wali_Kelas_Username || '').trim() ===
-            String(state.user && state.user.username || '').trim()
-          );
-        } else if (role !== 'admin') {
-          kelasTersedia = getSemuaKelasDiampuGuru();
-        }
-      } else if (role !== 'admin') {
-        kelasTersedia = getKelasUntukMapelGuru(mapelTerpilih);
-      }
-
-      // Tentukan siswa berdasarkan Filter Kelas yang dipilih.
-      const siswaTemplate = urutkanSiswaAbjad((state.db.siswa || []).filter(s => {
-        const idKelasSiswa = String(s.ID_Kelas || '').trim();
-
-        if (filterKelas !== 'all' && filterKelas !== '') {
-          if (idKelasSiswa === filterKelas) return true;
-
-          const kelasObj = kelasTersedia.find(k =>
-            String(k.ID_Kelas || '').trim() === idKelasSiswa
-          );
-
-          if (!kelasObj) return false;
-          return String(kelasObj.ID_Kelas || '').trim() === filterKelas;
-        }
-
-        // Jika Semua Kelas dipilih, tetap batasi sesuai kelas yang
-        // memang tersedia untuk akun/mapel tersebut.
-        if (role === 'admin') return true;
-
-        return kelasTersedia.some(k =>
-          String(k.ID_Kelas || '').trim() === idKelasSiswa
-        );
-      }));
-
-      if (!siswaTemplate.length) {
-        showToast('Tidak ada peserta didik pada Filter Kelas yang dipilih.', true);
-        return;
-      }
-
-      const namaKelas = id => {
-        const k = (state.db.kelas || []).find(x =>
-          String(x.ID_Kelas || '').trim() === String(id || '').trim()
-        );
-        return k ? String(k.Nama_Kelas || k.ID_Kelas || '') : String(id || '');
-      };
-
-      let headers;
-      let rows;
+      const ta = String(state.filter.ta || '');
+      const sm = String(state.filter.sm || '');
+      let headers = [];
+      let dataRows = [];
+      let konteks = {kelas:'', mapel:'', kegiatan:''};
+      let instruksi = [];
+      let namaFile = '';
 
       if (tipe === 'Intra') {
-        headers = [
-          'NISN',
-          'NIS',
-          'Nama_Lengkap',
-          'Jenis_Kelamin',
-          'ID_Kelas',
-          'Nama_Kelas',
-          'Mata_Pelajaran',
-          'Tahun_Ajaran',
-          'Semester',
-          'S1','S2','S3','S4','S5','S6','S7','S8','S9','S10',
-          'Non_Tes',
-          'Tes',
-          'Nilai_Akhir',
-          'Capaian_Tercapai',
-          'Capaian_Perlu_Peningkatan'
-        ];
+        const kelasId = teksExcelNilai(document.getElementById('filter-kelas-nilai')?.value);
+        const mapel = teksExcelNilai(document.getElementById('input-mapel')?.value);
+        if (!mapel) return showToast('Pilih Mata Pelajaran terlebih dahulu.', true);
+        if (!kelasId || kelasId === 'all') return showToast('Pilih satu kelas terlebih dahulu. Daftar TP tersimpan per kelas dan mata pelajaran.', true);
+        const rows = barisTerlihatUntukTemplateExcel('#tbl-nilai-intra tr[data-nisn]');
+        if (!rows.length) return showToast('Tidak ada siswa yang tampil pada form untuk dibuatkan template.', true);
+        konteks = {kelas:namaKelasUntukTemplateExcel(kelasId), mapel:mapel};
+        headers = ['NISN','NIS','Nama_Lengkap','Jenis_Kelamin','ID_Kelas','Nama_Kelas','Mata_Pelajaran','Tahun_Ajaran','Semester'];
+        for (let i=1;i<=10;i++) headers.push('S'+i);
+        headers.push('NA_Lingkup_Materi','Non_Tes','Tes','NA_Akhir_Semester','Nilai_Rapor');
+        for (let i=1;i<=10;i++) headers.push('TP'+i);
+        for (let i=1;i<=10;i++) headers.push('Status_TP'+i);
+        headers.push('Capaian_Tercapai','Capaian_Perlu_Peningkatan');
 
-        rows = siswaTemplate.map(s => [
-          String(s.NISN || ''),
-          String(s.NIS || ''),
-          String(s.Nama_Lengkap || ''),
-          String(s.Jenis_Kelamin || ''),
-          String(s.ID_Kelas || ''),
-          namaKelas(s.ID_Kelas),
-          mapelTerpilih,
-          String(state.filter && state.filter.ta || ''),
-          String(state.filter && state.filter.sm || ''),
-          '','','','','','','','','','',
-          '','','',''
-        ]);
+        dataRows = rows.map((tr, ri) => {
+          const id = dataIdentitasSiswaTemplateExcel(tr);
+          const row = [id.NISN,id.NIS,id.Nama_Lengkap,id.Jenis_Kelamin,id.ID_Kelas,id.Nama_Kelas,mapel,ta,sm];
+          for (let i=1;i<=10;i++) row.push(teksExcelNilai(tr.querySelector('.val-s'+i)?.value));
+          const excelRow = ri + 2;
+          const colSStart = XLSX.utils.encode_col(9);
+          const colSEnd = XLSX.utils.encode_col(18);
+          row.push({t:'n', f:`IF(COUNT(${colSStart}${excelRow}:${colSEnd}${excelRow})=0,"",ROUND(AVERAGE(${colSStart}${excelRow}:${colSEnd}${excelRow}),1))`});
+          row.push(teksExcelNilai(tr.querySelector('.val-ntes')?.value));
+          row.push(teksExcelNilai(tr.querySelector('.val-tes')?.value));
+          const cNT = XLSX.utils.encode_col(20), cTes = XLSX.utils.encode_col(21);
+          row.push({t:'n', f:`IF(AND(${cNT}${excelRow}>0,${cTes}${excelRow}>0),ROUND(AVERAGE(${cNT}${excelRow}:${cTes}${excelRow}),1),IF(${cNT}${excelRow}>0,${cNT}${excelRow},IF(${cTes}${excelRow}>0,${cTes}${excelRow},"")))`});
+          const cLingkup = XLSX.utils.encode_col(19), cSemester = XLSX.utils.encode_col(22);
+          row.push({t:'n', f:`IF(AND(${cLingkup}${excelRow}<>"",${cSemester}${excelRow}<>""),ROUND(AVERAGE(${cLingkup}${excelRow},${cSemester}${excelRow}),0),IF(${cLingkup}${excelRow}<>"",ROUND(${cLingkup}${excelRow},0),IF(${cSemester}${excelRow}<>"",ROUND(${cSemester}${excelRow},0),"")))`});
+          for (let i=1;i<=10;i++) row.push(teksExcelNilai(document.getElementById('master-tp-'+i)?.value));
+          const statusTP = statusTPUntukTemplateExcel(tr);
+          statusTP.status.forEach(value => row.push(value));
+          row.push(statusTP.legacyYa);
+          row.push(statusTP.legacyTidak);
+          return row;
+        });
+        instruksi = [
+          'S1 sampai S10, Non_Tes, dan Tes adalah kolom input angka yang sama dengan form Intrakurikuler.',
+          'NA_Lingkup_Materi, NA_Akhir_Semester, dan Nilai_Rapor adalah kolom hitung otomatis. Jangan diedit; aplikasi menghitung ulang memakai rumus form.',
+          'TP1 sampai TP10 merupakan daftar Tujuan Pembelajaran untuk kelas dan mata pelajaran yang sedang dipilih. Jangan mengubah teks TP pada file.',
+          'Isi Status_TP1 sampai Status_TP10 dengan Tercapai, Perlu Bimbingan, atau kosong. Maksimal 3 TP per kategori dan satu TP tidak boleh berada pada dua kategori.',
+          'Capaian_Tercapai dan Capaian_Perlu_Peningkatan adalah kolom kompatibilitas untuk catatan TP lama. Jika Status_TP diisi, status tersebut menjadi acuan utama.',
+          'Saat diimpor, data akan masuk ke kontrol form dan divalidasi oleh fungsi Simpan Nilai Akademik yang sama.'
+        ];
+        const safeK = konteks.kelas.replace(/[\\/:*?"<>|]/g,'_');
+        const safeM = mapel.replace(/[\\/:*?"<>|]/g,'_');
+        namaFile = `Template_Input_Intrakurikuler_${safeK}_${safeM}.xlsx`;
+
       } else if (tipe === 'Koko') {
-        headers = [
-          'NISN',
-          'NIS',
-          'Nama_Lengkap',
-          'Jenis_Kelamin',
-          'ID_Kelas',
-          'Nama_Kelas',
-          'Dimensi_P5',
-          'Tema_Projek',
-          'Tahun_Ajaran',
-          'Semester',
-          'Capaian',
-          'Deskripsi'
+        const kelasId = teksExcelNilai(document.getElementById('filter-kelas-koko')?.value);
+        const idProjek = teksExcelNilai(document.getElementById('input-kelompok-p5')?.value);
+        const tema = teksExcelNilai(document.getElementById('input-tema')?.value);
+        const group = (state.db.kelompokProjek || []).find(x => String(x.ID_Projek) === idProjek);
+        const mapping = daftarSubdimensiAktifFormKoko();
+        if (!kelasId) return showToast('Pilih satu kelas terlebih dahulu.', true);
+        if (!idProjek || !tema || !group) return showToast('Pilih Kelompok Projek terlebih dahulu.', true);
+        if (!mapping.length) return showToast('Pemetaan subdimensi kelompok belum tersedia.', true);
+        const rows = barisTerlihatUntukTemplateExcel('#tbl-nilai-koko tr[data-nisn]');
+        if (!rows.length) return showToast('Tidak ada anggota kelompok yang tampil pada form.', true);
+        konteks = {kelas:namaKelasUntukTemplateExcel(kelasId), kegiatan:String(group.Nama_Kelompok || ''), mapel:tema};
+        headers = ['NISN','NIS','Nama_Lengkap','Jenis_Kelamin','ID_Kelas','Nama_Kelas','ID_Projek','Nama_Kelompok','Dimensi_P5','Tema_Projek','Tahun_Ajaran','Semester'];
+        mapping.forEach(m => headers.push(m.Header));
+        headers.push('Catatan_Proses');
+        dataRows = rows.map(tr => {
+          const id = dataIdentitasSiswaTemplateExcel(tr);
+          const row = [id.NISN,id.NIS,id.Nama_Lengkap,id.Jenis_Kelamin,id.ID_Kelas,id.Nama_Kelas,idProjek,String(group.Nama_Kelompok || ''),String(document.getElementById('input-dimensi')?.value || ''),tema,ta,sm];
+          mapping.forEach(m => {
+            const sel = Array.from(tr.querySelectorAll('.val-subdim')).find(el =>
+              normalisasiDimensiProfilFront(el.dataset.dimensi) === m.Dimensi && teksExcelNilai(el.dataset.subdimensi) === m.Subdimensi
+            );
+            row.push(teksExcelNilai(sel?.value));
+          });
+          row.push(teksExcelNilai(tr.querySelector('.val-catatan-proses')?.value));
+          return row;
+        });
+        instruksi = [
+          'Setiap siswa diwakili satu baris. Kolom Capaian - Dimensi - Subdimensi mengikuti persis kolom pilihan pada form Kokurikuler untuk kelompok ini.',
+          'Isi setiap kolom subdimensi dengan Berkembang, Cakap, atau Mahir. Semua subdimensi yang dipetakan Admin wajib diisi.',
+          'Catatan_Proses boleh diisi manual. Jika dikosongkan, aplikasi membuat catatan otomatis dari capaian subdimensi seperti pada form.',
+          'ID_Projek, Dimensi_P5, Tema_Projek, identitas siswa, dan periode tidak boleh diubah.',
+          'Saat diimpor, aplikasi membangun Capaian_Subdimensi_JSON per dimensi dan menggunakan validasi serta fungsi Simpan Kokurikuler yang sama seperti form.'
         ];
+        const safeK = konteks.kelas.replace(/[\\/:*?"<>|]/g,'_');
+        const safeG = String(group.Nama_Kelompok || idProjek).replace(/[\\/:*?"<>|]/g,'_');
+        namaFile = `Template_Input_Kokurikuler_${safeK}_${safeG}.xlsx`;
 
-        rows = siswaTemplate.map(s => [
-          String(s.NISN || ''),
-          String(s.NIS || ''),
-          String(s.Nama_Lengkap || ''),
-          String(s.Jenis_Kelamin || ''),
-          String(s.ID_Kelas || ''),
-          namaKelas(s.ID_Kelas),
-          String((document.getElementById('input-dimensi') || {}).value || '').split(';')[0].trim(),
-          String((document.getElementById('input-tema') || {}).value || ''),
-          String(state.filter && state.filter.ta || ''),
-          String(state.filter && state.filter.sm || ''),
-          '',
-          ''
-        ]);
+      } else if (tipe === 'Ekstra') {
+        const kelasId = teksExcelNilai(document.getElementById('filter-kelas-ekstra')?.value);
+        const ekskul = teksExcelNilai(document.getElementById('input-ekskul')?.value);
+        if (!kelasId) return showToast('Pilih satu kelas terlebih dahulu.', true);
+        if (!ekskul) return showToast('Pilih Ekstrakurikuler terlebih dahulu.', true);
+        const rows = barisTerlihatUntukTemplateExcel('#tbl-nilai-ekstra tr[data-nisn]');
+        if (!rows.length) return showToast('Tidak ada siswa terdaftar pada kegiatan ini.', true);
+        konteks = {kelas:namaKelasUntukTemplateExcel(kelasId), kegiatan:ekskul};
+        headers = ['NISN','NIS','Nama_Lengkap','Jenis_Kelamin','ID_Kelas','Nama_Kelas','Nama_Ekskul','Tahun_Ajaran','Semester','Predikat','Deskripsi'];
+        dataRows = rows.map(tr => {
+          const id = dataIdentitasSiswaTemplateExcel(tr);
+          return [id.NISN,id.NIS,id.Nama_Lengkap,id.Jenis_Kelamin,id.ID_Kelas,id.Nama_Kelas,ekskul,ta,sm,
+            teksExcelNilai(tr.querySelector('.val-predikat')?.value) || 'Baik',
+            teksExcelNilai(tr.querySelector('.val-desc')?.value)];
+        });
+        instruksi = [
+          'Daftar siswa hanya memuat anggota yang terdaftar pada Ekstrakurikuler terpilih.',
+          'Predikat harus dipilih dari Sangat Baik, Baik, Cukup, atau Kurang.',
+          'Deskripsi/Keterangan mengikuti kolom Deskripsi pada form Ekstrakurikuler.',
+          'Saat diimpor, aplikasi mengisi form dan menjalankan fungsi Simpan Ekstrakurikuler yang sama.'
+        ];
+        const safeK = konteks.kelas.replace(/[\\/:*?"<>|]/g,'_');
+        const safeE = ekskul.replace(/[\\/:*?"<>|]/g,'_');
+        namaFile = `Template_Input_Ekstrakurikuler_${safeK}_${safeE}.xlsx`;
       } else {
-        headers = [
-          'NISN',
-          'NIS',
-          'Nama_Lengkap',
-          'Jenis_Kelamin',
-          'ID_Kelas',
-          'Nama_Kelas',
-          'Nama_Ekskul',
-          'Tahun_Ajaran',
-          'Semester',
-          'Predikat',
-          'Deskripsi'
-        ];
-
-        rows = siswaTemplate.map(s => [
-          String(s.NISN || ''),
-          String(s.NIS || ''),
-          String(s.Nama_Lengkap || ''),
-          String(s.Jenis_Kelamin || ''),
-          String(s.ID_Kelas || ''),
-          namaKelas(s.ID_Kelas),
-          String((document.getElementById('input-ekskul') || {}).value || ''),
-          String(state.filter && state.filter.ta || ''),
-          String(state.filter && state.filter.sm || ''),
-          '',
-          ''
-        ]);
+        return showToast('Jenis template Excel tidak dikenali.', true);
       }
 
-      const ws = XLSX.utils.aoa_to_sheet([headers].concat(rows));
-
-      // Lebar kolom dibuat lebih nyaman agar Nama Siswa langsung terbaca.
+      const aoa = [headers].concat(dataRows);
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
       ws['!cols'] = headers.map(h => {
-        if (h === 'Nama_Lengkap') return { wch: 30 };
-        if (h === 'Nama_Kelas') return { wch: 16 };
-        if (h === 'Mata_Pelajaran') return { wch: 32 };
-        if (h === 'Capaian_Tercapai' || h === 'Capaian_Perlu_Peningkatan') return { wch: 35 };
-        if (h === 'Deskripsi') return { wch: 35 };
-        if (h === 'NISN') return { wch: 18 };
-        return { wch: 16 };
+        if (h === 'NISN') return {wch:18};
+        if (h === 'NIS') return {wch:14};
+        if (h === 'Nama_Lengkap') return {wch:30};
+        if (h === 'Nama_Kelas') return {wch:18};
+        if (h === 'Mata_Pelajaran' || h === 'Tema_Projek' || h === 'Nama_Kelompok') return {wch:28};
+        if (h.startsWith('Capaian - ')) return {wch:34};
+        if (h === 'Catatan_Proses' || h === 'Deskripsi') return {wch:45};
+        if (h.startsWith('Status_TP')) return {wch:22};
+        if (['NA_Lingkup_Materi','NA_Akhir_Semester','Nilai_Rapor'].includes(h)) return {wch:20};
+        return {wch:16};
       });
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Template');
-
-      const kelasLabel = filterKelas === 'all' || !filterKelas
-        ? 'Semua_Kelas'
-        : namaKelas(filterKelas).replace(/[\\/:*?"<>|]/g, '_');
-
-      const mapelLabel = tipe === 'Intra'
-        ? mapelTerpilih.replace(/[\\/:*?"<>|]/g, '_')
-        : tipe;
-
-      XLSX.writeFile(
-        wb,
-        'Template_Import_Nilai_' + tipe + '_' + kelasLabel + '_' + mapelLabel + '.xlsx'
-      );
+      siapkanWorkbookTemplateNilaiExcel(tipe, ws, instruksi, konteks, namaFile);
+      showToast('Template Excel terbaru berhasil dibuat. Kolomnya mengikuti form ' + (tipe === 'Intra' ? 'Intrakurikuler' : tipe === 'Koko' ? 'Kokurikuler' : 'Ekstrakurikuler') + '.', false);
     }
 
     function switchTabNilai(type) {
@@ -4501,8 +4676,8 @@
             </table>
           </div>
           <div class="p-5 border-t border-slate-200 bg-slate-50/80 text-right">
-             <button type="button" onclick="bukaImportNilaiExcel('Intra')" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-emerald-700 transition-all"><i class="fas fa-file-excel mr-2"></i>Import Nilai Excel (Format Lama)</button>
-             <button type="button" onclick="unduhTemplateNilaiExcel('Intra')" class="bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-slate-700 transition-all"><i class="fas fa-download mr-2"></i>Template Excel</button>
+             <button type="button" onclick="bukaImportNilaiExcel('Intra')" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-emerald-700 transition-all"><i class="fas fa-file-excel mr-2"></i>Import dari Excel</button>
+             <button type="button" onclick="unduhTemplateNilaiExcel('Intra')" class="bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-slate-700 transition-all"><i class="fas fa-download mr-2"></i>Unduh Template Excel</button>
              <button onclick="simpanNilai('Intra')" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md hover:bg-blue-700 transition-all transform hover:-translate-y-0.5"><i class="fas fa-save mr-2"></i>Simpan Nilai Akademik</button>
              ${String(state.user && state.user.role || '').trim().toLowerCase() !== 'admin' ? '<button type="button" onclick="ajukanNilaiKeAdmin()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-md transition-all"><i class="fas fa-paper-plane mr-2"></i>Ajukan ke Admin</button>' : ''}
           </div>`;
@@ -4560,8 +4735,8 @@
              </table>
           </div>
           <div class="p-5 border-t border-slate-100 bg-slate-50/80 text-right">
-             <button type="button" onclick="bukaImportNilaiExcel('Koko')" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-emerald-700 transition-all"><i class="fas fa-file-excel mr-2"></i>Import Nilai Excel (Format Lama)</button>
-             <button type="button" onclick="unduhTemplateNilaiExcel('Koko')" class="bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-slate-700 transition-all"><i class="fas fa-download mr-2"></i>Template Excel (Format Lama)</button>
+             <button type="button" onclick="bukaImportNilaiExcel('Koko')" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-emerald-700 transition-all"><i class="fas fa-file-excel mr-2"></i>Import dari Excel</button>
+             <button type="button" onclick="unduhTemplateNilaiExcel('Koko')" class="bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-slate-700 transition-all"><i class="fas fa-download mr-2"></i>Unduh Template Excel</button>
              <button onclick="simpanNilai('Koko')" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md hover:bg-blue-700 transition-all transform hover:-translate-y-0.5"><i class="fas fa-save mr-2"></i>Simpan Capaian Kokurikuler</button>
              ${String(state.user && state.user.role || '').trim().toLowerCase() === 'wali kelas' ? '<button type="button" onclick="ajukanKokurikulerUI()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-md transition-all"><i class="fas fa-paper-plane mr-2"></i>Ajukan ke Admin</button>' : ''}
           </div>`;
@@ -4607,7 +4782,7 @@
           </div>
           <div class="p-5 border-t border-slate-100 bg-slate-50/80 text-right">
              <button type="button" onclick="bukaImportNilaiExcel('Ekstra')" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-emerald-700 transition-all"><i class="fas fa-file-excel mr-2"></i>Import Nilai Excel</button>
-             <button type="button" onclick="unduhTemplateNilaiExcel('Ekstra')" class="bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-slate-700 transition-all"><i class="fas fa-download mr-2"></i>Template Excel</button>
+             <button type="button" onclick="unduhTemplateNilaiExcel('Ekstra')" class="bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-slate-700 transition-all"><i class="fas fa-download mr-2"></i>Unduh Template Excel</button>
              <button onclick="simpanNilai('Ekstra')" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md hover:bg-blue-700 transition-all transform hover:-translate-y-0.5"><i class="fas fa-save mr-2"></i>Simpan Ekstrakurikuler</button>
              ${String(state.user && state.user.role || '').trim().toLowerCase() === 'wali kelas' ? '<button type="button" onclick="ajukanEkstrakurikulerUI()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-md transition-all"><i class="fas fa-paper-plane mr-2"></i>Ajukan ke Admin</button>' : ''}
           </div>`;
