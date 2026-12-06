@@ -2183,7 +2183,7 @@
 
     let state = { 
       user: null, 
-      db: { pengaturan: {}, kelas: [], siswa: [], kehadiran: [], nilaiIntra: [], nilaiKoko: [], nilaiEkstra: [], catatanWali: [], users: [], pemetaanIntra: [], pemetaanSubdimensiKoko: [], dimensiP5: [], temaProjek: [], kelompokProjek: [], masterEkstra: [], pemetaanEkstra: [], statusPersetujuanNilai: [] }, 
+      db: { pengaturan: {}, kelas: [], siswa: [], kehadiran: [], nilaiIntra: [], nilaiKoko: [], nilaiEkstra: [], catatanWali: [], users: [], pemetaanIntra: [], pemetaanSubdimensiKoko: [], dimensiP5: [], temaProjek: [], kelompokProjek: [], kegiatanKokurikuler: [], masterEkstra: [], pemetaanEkstra: [], statusPersetujuanNilai: [] }, 
       currentView: 'dashboard', 
       filter: { ta: '', sm: '' } 
     };
@@ -2662,6 +2662,9 @@
       const tblEkstra=(state.db.masterEkstra||[]).map((x,i)=>`<tr class="border-b"><td class="p-2">${i+1}</td><td class="p-2">${escapeHtml(x.Nama_Ekskul)}</td><td class="p-2 text-right whitespace-nowrap"><button onclick="editPemetaanMaster('ekstraMaster','${escapeHtml(x.Nama_Ekskul)}','ID_Ekstra','${escapeHtml(x.ID_Ekstra||'')}')" class="text-blue-600 font-bold px-2">Edit</button><button onclick="hapusPemetaanMaster('ekstraMaster','${escapeHtml(x.Nama_Ekskul)}','ID_Ekstra','${escapeHtml(x.ID_Ekstra||'')}')" class="text-rose-600 font-bold px-2">Hapus</button></td></tr>`).join('');
       const kelompokAktif=(state.db.kelompokProjek||[]).filter(x=>String(x.Tahun_Ajaran||'')===ta&&String(x.Semester||'')===sm&&String(x.Status||'Aktif').trim().toLowerCase()==='aktif');
       const kelompokUnik=[...new Map(kelompokAktif.map(x=>[x.ID_Projek,x])).values()];
+      const opsiKelompokKegiatan='<option value="">-- Pilih Kelompok --</option>'+kelompokUnik.map(x=>`<option value="${escapeHtml(x.ID_Projek)}">${escapeHtml((kelas.find(k=>String(k.ID_Kelas)===String(x.ID_Kelas))||{}).Nama_Kelas||x.ID_Kelas)} · ${escapeHtml(x.Nama_Kelompok)} · ${escapeHtml(x.Tema_Projek||'')}</option>`).join('');
+      const kegiatanPeriode=(state.db.kegiatanKokurikuler||[]).filter(x=>String(x.Tahun_Ajaran||'')===ta&&String(x.Semester||'')===sm);
+      const tblKegiatan=kegiatanPeriode.map((x,i)=>{const group=kelompokUnik.find(g=>String(g.ID_Projek)===String(x.ID_Projek));return `<tr class="border-b align-top"><td class="p-2">${i+1}</td><td class="p-2">${escapeHtml(group?(kelas.find(k=>String(k.ID_Kelas)===String(group.ID_Kelas))||{}).Nama_Kelas||group.ID_Kelas:x.ID_Kelas||'-')}</td><td class="p-2">${escapeHtml(group?.Nama_Kelompok||'-')}</td><td class="p-2 font-semibold">${escapeHtml(x.Nama_Kegiatan||'')}</td><td class="p-2 whitespace-normal min-w-[260px]">${escapeHtml(x.Tujuan_Akhir||'')}</td><td class="p-2">${escapeHtml(x.Status||'Aktif')}</td><td class="p-2 text-right whitespace-nowrap"><button onclick="editKegiatanKokoUI('${escapeHtml(x.ID_Kegiatan)}')" class="text-blue-600 font-bold px-2">Edit</button><button onclick="hapusKegiatanKokoUI('${escapeHtml(x.ID_Kegiatan)}')" class="text-rose-600 font-bold px-2">Hapus</button></td></tr>`;}).join('');
       const opsiKelompokSubdimensi='<option value="">-- Pilih Kelompok --</option>'+kelompokUnik.map(x=>`<option value="${escapeHtml(x.ID_Projek)}">${escapeHtml((kelas.find(k=>String(k.ID_Kelas)===String(x.ID_Kelas))||{}).Nama_Kelas||x.ID_Kelas)} · ${escapeHtml(x.Nama_Kelompok)} · ${escapeHtml(x.Tema_Projek||'')}</option>`).join('');
       const ringkasKelompok=id=>{
         const rows=kelompokAktif.filter(a=>String(a.ID_Projek)===String(id));
@@ -2735,13 +2738,27 @@
               <h3 class="font-bold text-violet-900"><i class="fas fa-diagram-project text-violet-600 mr-2"></i>4A. Pemetaan Subdimensi Kokurikuler</h3>
               <p class="text-xs text-slate-600 mt-1">Pilih kelompok, lalu centang hanya subdimensi yang menjadi target pengembangan dalam kegiatan tersebut. Rumusan Berkembang, Cakap, dan Mahir mengikuti referensi resmi jenjang SMP.</p>
             </div>
-            <select id="map-subdimensi-projek" class="w-full border rounded-lg p-2" onchange="muatSubdimensiKelompokUI()">${opsiKelompokSubdimensi}</select>
-            <div id="map-subdimensi-note" class="text-xs text-slate-500">Pilih kelompok untuk menampilkan pilihan subdimensi.</div>
+            <select id="map-subdimensi-projek" class="w-full border rounded-lg p-2" onchange="muatPilihanKegiatanSubdimensiUI()">${opsiKelompokSubdimensi}</select>
+            <select id="map-subdimensi-kegiatan" class="w-full border rounded-lg p-2" onchange="muatSubdimensiKelompokUI()"><option value="">-- Pemetaan umum kelompok / data lama --</option></select>
+            <div id="map-subdimensi-note" class="text-xs text-slate-500">Pilih kelompok dan kegiatan untuk menampilkan pilihan subdimensi.</div>
             <div id="map-subdimensi-list" class="space-y-4"></div>
             <div class="flex flex-wrap items-center gap-3">
               <button onclick="simpanPemetaanUI('subdimensiKoko')" class="bg-violet-700 hover:bg-violet-800 text-white rounded-lg px-5 py-2.5 font-bold"><i class="fas fa-save mr-2"></i>Simpan Subdimensi Kelompok</button>
               <span class="text-xs text-slate-500">Pemetaan ini terpisah dari nilai siswa; perubahan tidak menghapus nilai yang sudah tersimpan.</span>
             </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-emerald-200 p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-emerald-900"><i class="fas fa-clipboard-list text-emerald-600 mr-2"></i>4B. Kegiatan Kokurikuler dan Tujuan Akhir</h3>
+              <p class="text-xs text-slate-600 mt-1">Tambahkan satu atau beberapa kegiatan pada setiap kelompok. Nama dan tujuan akhir ini akan menjadi konteks penyusunan deskripsi capaian tiap siswa. Kegiatan yang sudah dipakai pada nilai akan dinonaktifkan, bukan dihapus permanen.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-3">
+              <select id="map-kegiatan-koko-projek" class="border rounded-lg p-2 md:col-span-2">${opsiKelompokKegiatan}</select>
+              <input id="map-kegiatan-koko-nama" class="border rounded-lg p-2 md:col-span-2" placeholder="Nama kegiatan, contoh: Kebun Sekolah: Menanam dan Berbagi">
+              <textarea id="map-kegiatan-koko-tujuan" class="border rounded-lg p-3 md:col-span-2" rows="3" placeholder="Tujuan akhir kegiatan: kemampuan atau kompetensi yang diharapkan berkembang melalui kegiatan ini."></textarea>
+              <button onclick="simpanPemetaanUI('kegiatanKoko')" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-5 py-2.5 font-bold md:col-span-2"><i class="fas fa-plus mr-2"></i>Simpan Kegiatan Kokurikuler</button>
+            </div>
+            <div class="overflow-x-auto"><table class="w-full text-sm admin-map-table"><thead class="bg-slate-100"><tr><th class="p-2 text-left">No</th><th class="p-2 text-left">Kelas</th><th class="p-2 text-left">Kelompok</th><th class="p-2 text-left">Nama Kegiatan</th><th class="p-2 text-left">Tujuan Akhir Kegiatan</th><th class="p-2 text-left">Status</th><th class="p-2 text-right">Aksi</th></tr></thead><tbody>${tblKegiatan||'<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada kegiatan kokurikuler pada periode ini.</td></tr>'}</tbody></table></div>
           </div>
           <div class="grid lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
@@ -2763,8 +2780,20 @@
     }
 
 
+    function muatPilihanKegiatanSubdimensiUI() {
+      const id=document.getElementById('map-subdimensi-projek')?.value||'';
+      const el=document.getElementById('map-subdimensi-kegiatan');
+      if(!el)return;
+      const prior=String(el.value||'').trim();
+      const activities=(state.db.kegiatanKokurikuler||[]).filter(x=>String(x.ID_Projek)===String(id)&&String(x.Status||'Aktif').toLowerCase()==='aktif');
+      el.innerHTML='<option value="">-- Pemetaan umum kelompok / data lama --</option>'+activities.map(x=>`<option value="${escapeHtml(x.ID_Kegiatan)}">${escapeHtml(x.Nama_Kegiatan)}</option>`).join('');
+      if(prior&&activities.some(x=>String(x.ID_Kegiatan)===prior))el.value=prior;
+      muatSubdimensiKelompokUI();
+    }
+
     function muatSubdimensiKelompokUI() {
       const id = document.getElementById('map-subdimensi-projek')?.value || '';
+      const idKegiatan=String(document.getElementById('map-subdimensi-kegiatan')?.value||'').trim();
       const box = document.getElementById('map-subdimensi-list');
       const note = document.getElementById('map-subdimensi-note');
       if (!box) return;
@@ -2776,9 +2805,12 @@
       const groupRows = (state.db.kelompokProjek || []).filter(x => String(x.ID_Projek) === String(id));
       const dimensi = [...new Set(groupRows.flatMap(x => String(x.Dimensi_P5 || '').split(';')
         .map(v => normalisasiDimensiProfilFront(v.trim())).filter(v => ALUR_KOMPETENSI_SMP.some(d => d.Dimensi === v))))];
-      const mapped = (state.db.pemetaanSubdimensiKoko || []).filter(x =>
+      const mappedAll = (state.db.pemetaanSubdimensiKoko || []).filter(x =>
         String(x.ID_Projek) === String(id) && String(x.Status || 'Aktif').toLowerCase() !== 'nonaktif'
       );
+      const mappedSpecific=mappedAll.filter(x=>String(x.ID_Kegiatan||'').trim()===idKegiatan&&idKegiatan);
+      const mappedLegacy=mappedAll.filter(x=>!String(x.ID_Kegiatan||'').trim());
+      const mapped=idKegiatan?(mappedSpecific.length?mappedSpecific:mappedLegacy):mappedLegacy;
       if (!dimensi.length) {
         box.innerHTML = '<div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">Kelompok ini masih menggunakan nama dimensi lama yang belum cocok dengan delapan Dimensi Profil Lulusan. Edit kelompok dan pilih dimensi resmi terlebih dahulu.</div>';
         if (note) note.textContent = 'Tidak ada dimensi profil lulusan resmi yang terdeteksi.';
@@ -2786,7 +2818,7 @@
       }
       const count = new Set(mapped.map(x => normalisasiDimensiProfilFront(x.Dimensi_P5) + '¦' + String(x.Subdimensi || '').trim())).size;
       if (note) note.textContent = count
-        ? `${count} subdimensi telah dipetakan. Perubahan akan mengganti daftar subdimensi untuk kelompok ini saja.`
+        ? `${count} subdimensi terpilih. ${idKegiatan?(mappedSpecific.length?'Pemetaan ini khusus untuk kegiatan terpilih.':'Belum ada pemetaan khusus; daftar umum kelompok ditampilkan sebagai acuan awal dan akan disimpan sebagai pemetaan kegiatan.'):'Perubahan ini berlaku sebagai pemetaan umum kelompok / data lama.'}`
         : 'Belum ada subdimensi yang dipetakan. Centang subdimensi yang menjadi target kegiatan.';
       box.innerHTML = dimensi.map(d => {
         const ref = ALUR_KOMPETENSI_SMP.find(x => x.Dimensi === d);
@@ -2877,12 +2909,14 @@
       if(jenis==='tema') payload={Tema_Projek:document.getElementById('master-tema').value};
       if(jenis==='ekstraMaster') payload={Nama_Ekskul:document.getElementById('master-ekstra').value};
       if(jenis==='kelompok') payload={Tahun_Ajaran:ta,Semester:sm,ID_Kelas:document.getElementById('map-grup-kelas').value,Nama_Kelompok:document.getElementById('map-grup-nama').value,Dimensi_P5:Array.from(document.querySelectorAll('.map-grup-dimensi-check:checked')).map(x=>x.value),Tema_Projek:document.getElementById('map-grup-tema').value,NISN:Array.from(document.querySelectorAll('.map-grup-check:checked')).map(x=>x.value)};
+      if(jenis==='kegiatanKoko') payload={ID_Projek:document.getElementById('map-kegiatan-koko-projek')?.value||'',Nama_Kegiatan:document.getElementById('map-kegiatan-koko-nama')?.value||'',Tujuan_Akhir:document.getElementById('map-kegiatan-koko-tujuan')?.value||''};
       if(jenis==='subdimensiKoko') {
         const idProjek=document.getElementById('map-subdimensi-projek')?.value||'';
         const pilihan=Array.from(document.querySelectorAll('.map-subdimensi-check:checked')).map(x=>({Dimensi_P5:x.dataset.dimensi,Subdimensi:x.value}));
         if(!idProjek) return showToast('Pilih kelompok projek terlebih dahulu.',true);
         if(!pilihan.length) return showToast('Pilih minimal satu subdimensi yang akan dikembangkan.',true);
-        payload={ID_Projek:idProjek,Subdimensi:pilihan};
+        const idKegiatan=document.getElementById('map-subdimensi-kegiatan')?.value||'';
+        payload={ID_Projek:idProjek,ID_Kegiatan:idKegiatan,Subdimensi:pilihan};
       }
       if(jenis==='ekstraSiswa') payload={Tahun_Ajaran:ta,Semester:sm,ID_Kelas:document.getElementById('map-ekstra-kelas').value,NISN:document.getElementById('map-ekstra-siswa').value,Nama_Ekskul:Array.from(document.getElementById('map-ekstra-pilihan').selectedOptions).map(x=>x.value)};
       showLoading(true,'Menyimpan pemetaan...');
@@ -2944,6 +2978,16 @@
       jalankanAksiPemetaan('kelompok',{ID_Projek:id,Tahun_Ajaran:ta,Semester:sm,ID_Kelas:kelas,Nama_Kelompok:baru.trim(),Dimensi_P5:dimBaru,Tema_Projek:temaBaru,NISN:anggota},'edit');
     }
     function hapusKelompokProjek(id) { jalankanAksiPemetaan('kelompok',{ID_Projek:id},'hapus'); }
+    async function editKegiatanKokoUI(id) {
+      const item=(state.db.kegiatanKokurikuler||[]).find(x=>String(x.ID_Kegiatan)===String(id));
+      if(!item)return;
+      const nama=await appPrompt('Ubah nama kegiatan kokurikuler:',item.Nama_Kegiatan||'',{title:'Ubah Nama Kegiatan'});
+      if(nama===null||!String(nama).trim())return;
+      const tujuan=await appPrompt('Ubah tujuan akhir kegiatan:',item.Tujuan_Akhir||'',{title:'Ubah Tujuan Akhir'});
+      if(tujuan===null||!String(tujuan).trim())return;
+      jalankanAksiPemetaan('kegiatanKoko',{ID_Kegiatan:id,Nama_Kegiatan:String(nama).trim(),Tujuan_Akhir:String(tujuan).trim()},'edit');
+    }
+    function hapusKegiatanKokoUI(id) { jalankanAksiPemetaan('kegiatanKoko',{ID_Kegiatan:id},'hapus'); }
     async function editPilihanEkstra(ta,sm,nisn,nama) {
       const baru=await appPrompt('Ubah nama ekstrakurikuler:',nama,{title:'Ubah Ekstrakurikuler'}); if(baru===null||!baru.trim())return;
       jalankanAksiPemetaan('ekstraSiswa',{Tahun_Ajaran:ta,Semester:sm,NISN:nisn,Nama_Ekskul:nama,Nama_EkskulBaru:baru.trim()},'edit');
@@ -4071,6 +4115,7 @@
         mapel: nilai('input-mapel'),
         kelasKoko: nilai('filter-kelas-koko'),
         kelompokKoko: nilai('input-kelompok-p5'),
+        kegiatanKoko: nilai('input-kegiatan-koko'),
         kelasEkstra: nilai('filter-kelas-ekstra'),
         kegiatanEkstra: nilai('input-ekskul'),
         modeTP: document.querySelector('input[name="mode-tp"]:checked')?.value || modeTPPenerapan || 'semua'
@@ -4632,6 +4677,7 @@
       const kelas = teksExcelNilai(document.getElementById('filter-kelas-koko')?.value);
       const idProjek = teksExcelNilai(document.getElementById('input-kelompok-p5')?.value);
       const tema = teksExcelNilai(document.getElementById('input-tema')?.value);
+      const idKegiatan=teksExcelNilai(document.getElementById('input-kegiatan-koko')?.value);
       if (!kelas) throw new Error('Pilih kelas pada form Kokurikuler terlebih dahulu.');
       if (!idProjek || !tema) throw new Error('Pilih kelompok projek yang benar sebelum mengimpor.');
       const mapping = daftarSubdimensiAktifFormKoko();
@@ -4648,6 +4694,7 @@
         const r = x.row;
         if (teksExcelNilai(r.ID_Projek) && teksExcelNilai(r.ID_Projek) !== idProjek) throw new Error('ID kelompok pada Excel tidak sesuai dengan kelompok yang dipilih.');
         if (teksExcelNilai(r.Tema_Projek) && teksExcelNilai(r.Tema_Projek) !== tema) throw new Error('Tema projek pada Excel tidak sesuai dengan kelompok yang dipilih.');
+        if (teksExcelNilai(r.ID_Kegiatan) && teksExcelNilai(r.ID_Kegiatan) !== idKegiatan) throw new Error('ID kegiatan pada Excel tidak sesuai dengan kegiatan yang dipilih.');
         if (!groupRows.some(g => normalisasiNISNFront(g.NISN) === x.nisn)) throw new Error('Siswa NISN ' + x.nisn + ' bukan anggota kelompok projek yang sedang dipilih.');
         const levels = mapping.map(m => {
           const value = teksExcelNilai(r[m.Header]);
@@ -4656,7 +4703,7 @@
           }
           return {Dimensi:m.Dimensi, Subdimensi:m.Subdimensi, Capaian:value};
         });
-        ops.push({tr:x.tr, levels:levels, note:teksExcelNilai(r.Catatan_Proses)});
+        ops.push({tr:x.tr, levels:levels, note:teksExcelNilai(r.Catatan_Proses), description:teksExcelNilai(r.Deskripsi_Kokurikuler)});
       });
 
       // Kelompok yang dipilih harus diimpor lengkap agar sejalan dengan validasi form.
@@ -4683,9 +4730,12 @@
           note.dataset.catatanManual = o.note ? '1' : '0';
         }
         if (!o.note) perbaruiCatatanProsesOtomatisKoko(o.tr, true);
+        const description=o.tr.querySelector('.val-deskripsi-koko');
+        if(description){description.value=o.description||'';description.dataset.deskripsiGenerated='';description.dataset.deskripsiManual=o.description?'1':'0';}
+        if(!o.description)perbaruiDeskripsiKokurikulerOtomatis(o.tr,true);
       });
       showLoading(false);
-      showToast('Capaian subdimensi dan Catatan Proses sudah dimasukkan ke form Kokurikuler. Menjalankan validasi Simpan.', false);
+      showToast('Capaian subdimensi, Catatan Proses, dan Deskripsi Kokurikuler sudah dimasukkan ke form. Menjalankan validasi Simpan.', false);
       simpanNilai('Koko');
     }
 
@@ -4819,6 +4869,8 @@
         const kelasId = teksExcelNilai(document.getElementById('filter-kelas-koko')?.value);
         const idProjek = teksExcelNilai(document.getElementById('input-kelompok-p5')?.value);
         const tema = teksExcelNilai(document.getElementById('input-tema')?.value);
+        const idKegiatan=teksExcelNilai(document.getElementById('input-kegiatan-koko')?.value);
+        const activity=(state.db.kegiatanKokurikuler||[]).find(x=>String(x.ID_Kegiatan)===idKegiatan);
         const group = (state.db.kelompokProjek || []).find(x => String(x.ID_Projek) === idProjek);
         const mapping = daftarSubdimensiAktifFormKoko();
         if (!kelasId) return showToast('Pilih satu kelas terlebih dahulu.', true);
@@ -4826,13 +4878,13 @@
         if (!mapping.length) return showToast('Pemetaan subdimensi kelompok belum tersedia.', true);
         const rows = barisTerlihatUntukTemplateExcel('#tbl-nilai-koko tr[data-nisn]');
         if (!rows.length) return showToast('Tidak ada anggota kelompok yang tampil pada form.', true);
-        konteks = {kelas:namaKelasUntukTemplateExcel(kelasId), kegiatan:String(group.Nama_Kelompok || ''), mapel:tema};
-        headers = ['NISN','NIS','Nama_Lengkap','Jenis_Kelamin','ID_Kelas','Nama_Kelas','ID_Projek','Nama_Kelompok','Dimensi_P5','Tema_Projek','Tahun_Ajaran','Semester'];
+        konteks = {kelas:namaKelasUntukTemplateExcel(kelasId), kegiatan:String(activity?.Nama_Kegiatan||group.Nama_Kelompok||''), mapel:tema};
+        headers = ['NISN','NIS','Nama_Lengkap','Jenis_Kelamin','ID_Kelas','Nama_Kelas','ID_Projek','ID_Kegiatan','Nama_Kegiatan','Tujuan_Akhir','Nama_Kelompok','Dimensi_P5','Tema_Projek','Tahun_Ajaran','Semester'];
         mapping.forEach(m => headers.push(m.Header));
         headers.push('Catatan_Proses');
         dataRows = rows.map(tr => {
           const id = dataIdentitasSiswaTemplateExcel(tr);
-          const row = [id.NISN,id.NIS,id.Nama_Lengkap,id.Jenis_Kelamin,id.ID_Kelas,id.Nama_Kelas,idProjek,String(group.Nama_Kelompok || ''),String(document.getElementById('input-dimensi')?.value || ''),tema,ta,sm];
+          const row = [id.NISN,id.NIS,id.Nama_Lengkap,id.Jenis_Kelamin,id.ID_Kelas,id.Nama_Kelas,idProjek,idKegiatan,String(activity?.Nama_Kegiatan||''),String(activity?.Tujuan_Akhir||''),String(group.Nama_Kelompok || ''),String(document.getElementById('input-dimensi')?.value || ''),tema,ta,sm];
           mapping.forEach(m => {
             const sel = Array.from(tr.querySelectorAll('.val-subdim')).find(el =>
               normalisasiDimensiProfilFront(el.dataset.dimensi) === m.Dimensi && teksExcelNilai(el.dataset.subdimensi) === m.Subdimensi
@@ -4840,13 +4892,14 @@
             row.push(teksExcelNilai(sel?.value));
           });
           row.push(teksExcelNilai(tr.querySelector('.val-catatan-proses')?.value));
+          row.push(teksExcelNilai(tr.querySelector('.val-deskripsi-koko')?.value));
           return row;
         });
         instruksi = [
           'Setiap siswa diwakili satu baris. Kolom Capaian - Dimensi - Subdimensi mengikuti persis kolom pilihan pada form Kokurikuler untuk kelompok ini.',
           'Isi setiap kolom subdimensi dengan Berkembang, Cakap, atau Mahir. Semua subdimensi yang dipetakan Admin wajib diisi.',
-          'Catatan_Proses boleh diisi manual. Jika dikosongkan, aplikasi membuat catatan otomatis dari capaian subdimensi seperti pada form.',
-          'ID_Projek, Dimensi_P5, Tema_Projek, identitas siswa, dan periode tidak boleh diubah.',
+          'Catatan_Proses adalah kolom lama yang tetap dipertahankan. Deskripsi_Kokurikuler dapat diisi manual; jika dikosongkan, aplikasi membangkitkan deskripsi dari nama kegiatan, tujuan akhir, dan capaian.',
+          'ID_Projek, ID_Kegiatan, Nama_Kegiatan, Tujuan_Akhir, Dimensi_P5, Tema_Projek, identitas siswa, dan periode tidak boleh diubah.',
           'Saat diimpor, aplikasi membangun Capaian_Subdimensi_JSON per dimensi dan menggunakan validasi serta fungsi Simpan Kokurikuler yang sama seperti form.'
         ];
         const safeK = konteks.kelas.replace(/[\\/:*?"<>|]/g,'_');
@@ -5189,13 +5242,17 @@
               </select>
             </div>
             <div class="flex-1 min-w-[200px]"><label class="font-bold text-slate-700 block mb-1.5">Kelompok Projek:</label><select id="input-kelompok-p5" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" onchange="terapkanFilterKelompokP5()"><option value="">-- Pilih Kelompok --</option></select></div>
-            <div class="flex-1 min-w-[220px]"><label class="font-bold text-slate-700 block mb-1.5">Dimensi Profil Lulusan dari Pemetaan Kelompok:</label><input type="hidden" id="input-dimensi" value=""><div id="input-dimensi-options" class="w-full border border-slate-300 rounded-lg p-2 bg-slate-50 min-h-[42px] text-sm"><span class="text-slate-400">Pilih kelompok untuk memuat dimensi otomatis</span></div><p class="text-xs text-emerald-700 mt-1">Kolom penilaian mengikuti subdimensi yang dipilih Admin untuk kelompok ini.</p></div>
+            <div class="flex-1 min-w-[220px]"><label class="font-bold text-slate-700 block mb-1.5">Kegiatan Kokurikuler:</label><select id="input-kegiatan-koko" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" onchange="terapkanFilterKegiatanKoko()"><option value="">Pilih kelompok terlebih dahulu</option></select><p class="text-xs text-emerald-700 mt-1">Satu kelompok dapat memiliki lebih dari satu kegiatan.</p></div>
+            <div class="flex-1 min-w-[220px]"><label class="font-bold text-slate-700 block mb-1.5">Nama Kegiatan:</label><input type="text" id="input-nama-kegiatan-koko" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-medium" placeholder="Terisi dari pemetaan Admin"></div>
+            <div class="flex-1 min-w-[280px]"><label class="font-bold text-slate-700 block mb-1.5">Tujuan Akhir Kegiatan:</label><textarea id="input-tujuan-kegiatan-koko" readonly rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 text-sm" placeholder="Terisi dari pemetaan Admin"></textarea></div>
             <div class="flex-1 min-w-[220px]"><label class="font-bold text-slate-700 block mb-1.5">Tema Projek:</label><input type="text" id="input-tema" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-medium" placeholder="Terisi dari pemetaan Admin"></div>
+            <div class="flex-1 min-w-[220px]"><label class="font-bold text-slate-700 block mb-1.5">Dimensi Profil Lulusan dari Pemetaan Kelompok:</label><input type="hidden" id="input-dimensi" value=""><div id="input-dimensi-options" class="w-full border border-slate-300 rounded-lg p-2 bg-slate-50 min-h-[42px] text-sm"><span class="text-slate-400">Pilih kelompok untuk memuat dimensi otomatis</span></div><p class="text-xs text-emerald-700 mt-1">Kolom penilaian mengikuti subdimensi yang dipilih Admin untuk kelompok ini.</p></div>
           </div>
           <div class="px-5 py-3 bg-white border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
             <div class="text-xs text-slate-500">Tentukan capaian setiap subdimensi. Catatan Proses akan disusun otomatis dari tingkat capaian dan tetap dapat disunting oleh guru.</div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="generateCatatanProsesKokoSemua()" class="bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg px-4 py-2 text-xs font-extrabold shadow-sm"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generate Otomatis Catatan Proses</button>
+              <button type="button" onclick="generateDeskripsiKokurikulerSemua()" class="bg-blue-700 text-white hover:bg-blue-800 rounded-lg px-4 py-2 text-xs font-extrabold shadow-sm"><i class="fas fa-file-lines mr-2"></i>Generate Deskripsi Kokurikuler</button>
+              <button type="button" onclick="generateCatatanProsesKokoSemua()" class="bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg px-4 py-2 text-xs font-extrabold shadow-sm"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generate Catatan Proses Lama</button>
               <button type="button" onclick="lihatAlurPerkembanganKoko()" class="bg-violet-100 text-violet-800 hover:bg-violet-200 rounded-lg px-4 py-2 text-xs font-extrabold"><i class="fas fa-book-open mr-2"></i>Alur Perkembangan</button>
             </div>
           </div>
@@ -5217,7 +5274,7 @@
         if (pemulihan && kelasKoko && Array.from(kelasKoko.options).some(o => o.value === pemulihan.kelasKoko)) {
           kelasKoko.value = pemulihan.kelasKoko;
         }
-        muatKelompokP5(pemulihan ? pemulihan.kelompokKoko : '');
+        muatKelompokP5(pemulihan ? pemulihan.kelompokKoko : '', pemulihan ? pemulihan.kegiatanKoko : '');
       } else if (type === 'ekstra') {
         rows = siswaBolehDinilai.map((s, i) => `
         <tr class="border-b border-slate-100 tr-nilai-siswa hover:bg-slate-50 transition-colors" data-nisn="${s.NISN}" data-kelas="${s.ID_Kelas}">
@@ -5276,7 +5333,7 @@
     }
 
 
-    function muatKelompokP5(pilihKelompok = '') {
+    function muatKelompokP5(pilihKelompok = '', pilihKegiatan = '') {
       const kelasId = document.getElementById('filter-kelas-koko')?.value || '';
       const rows = (state.db.kelompokProjek || []).filter(x =>
         String(x.Tahun_Ajaran) === String(state.filter.ta) &&
@@ -5295,7 +5352,7 @@
       if (pilihKelompok && groups.some(g => String(g.ID_Projek) === String(pilihKelompok))) {
         el.value = String(pilihKelompok);
       }
-      terapkanFilterKelompokP5();
+      terapkanFilterKelompokP5(pilihKegiatan);
     }
 
     // Menyusun daftar nama subdimensi agar kalimat otomatis tetap alami.
@@ -5368,6 +5425,86 @@
         ' mengikuti kegiatan kokurikuler' +
         (tema ? ' bertema "' + tema + '"' : '') + '.';
       return {ready:true, text:[pembuka, ...uraian].join(' ')};
+    }
+
+    // Deskripsi Kokurikuler versi baru: mengaitkan tujuan akhir kegiatan dengan
+    // capaian subdimensi yang benar-benar dipilih untuk setiap peserta didik.
+    function buatDeskripsiKokurikulerOtomatis(tr) {
+      if (!tr) return {ready:false,text:''};
+      const inputs=Array.from(tr.querySelectorAll('.val-subdim'));
+      if(!inputs.length)return {ready:false,text:''};
+      const pilihan=inputs.map(el=>({
+        Dimensi:normalisasiDimensiProfilFront(el.dataset.dimensi||''),
+        Subdimensi:String(el.dataset.subdimensi||'').trim(),
+        Capaian:String(el.value||'').trim()
+      }));
+      if(pilihan.some(x=>!x.Dimensi||!x.Subdimensi||!['Berkembang','Cakap','Mahir'].includes(x.Capaian)))return {ready:false,text:''};
+      const namaSiswa=String(tr.querySelector('.nama-siswa-koko')?.textContent||tr.querySelector('td:nth-child(2)')?.textContent||'peserta didik').trim();
+      const namaKegiatan=String(document.getElementById('input-nama-kegiatan-koko')?.value||'').trim();
+      const tujuan=String(document.getElementById('input-tujuan-kegiatan-koko')?.value||'').trim();
+      const tema=String(document.getElementById('input-tema')?.value||'').trim();
+      const periode=[state.filter.sm?'semester '+state.filter.sm:'',state.filter.ta?'tahun ajaran '+state.filter.ta:''].filter(Boolean).join(' ');
+      const byDimensi=new Map();
+      pilihan.forEach(x=>{
+        if(!byDimensi.has(x.Dimensi))byDimensi.set(x.Dimensi,{Mahir:[],Cakap:[],Berkembang:[]});
+        byDimensi.get(x.Dimensi)[x.Capaian].push(x.Subdimensi);
+      });
+      const uraian=[];
+      byDimensi.forEach((c,d)=>{
+        const detail=[];
+        if(c.Mahir.length)detail.push('menunjukkan capaian Mahir pada '+gabungDaftarSubdimensiKoko(c.Mahir));
+        if(c.Cakap.length)detail.push('menunjukkan capaian Cakap pada '+gabungDaftarSubdimensiKoko(c.Cakap));
+        if(c.Berkembang.length)detail.push('sedang mengembangkan '+gabungDaftarSubdimensiKoko(c.Berkembang)+' pada tingkat Berkembang');
+        uraian.push('Pada dimensi '+d+', Ananda '+detail.join(' serta ')+'.');
+      });
+      const kegiatan=(namaKegiatan?'kegiatan "'+namaKegiatan+'"':'kegiatan kokurikuler')+(tema?' pada tema "'+tema+'"':'');
+      const kalimatTujuan=tujuan?' Tujuan akhir kegiatan: '+tujuan.replace(/[.\s]+$/,'')+'.':'';
+      const pembuka='Ananda '+namaSiswa+(periode?' pada '+periode:'')+' mengikuti '+kegiatan+'.'+kalimatTujuan;
+      return {ready:true,text:[pembuka,...uraian].join(' ')};
+    }
+
+    function tandaiDeskripsiKokurikulerManual(textarea) {
+      if(!textarea)return;
+      const isi=String(textarea.value||'').trim();
+      const generated=String(textarea.dataset.deskripsiGenerated||'').trim();
+      textarea.dataset.deskripsiManual=isi&&isi!==generated?'1':'0';
+    }
+    function perbaruiDeskripsiKokurikulerOtomatis(tr,paksa) {
+      const textarea=tr&&tr.querySelector('.val-deskripsi-koko');
+      if(!textarea)return false;
+      const isi=String(textarea.value||'').trim();
+      const generated=String(textarea.dataset.deskripsiGenerated||'').trim();
+      if(!paksa&&textarea.dataset.deskripsiManual==='1'&&isi!==generated)return false;
+      const hasil=buatDeskripsiKokurikulerOtomatis(tr);
+      if(!hasil.ready){
+        if(isi&&isi===generated){textarea.value='';textarea.dataset.deskripsiGenerated='';textarea.dataset.deskripsiManual='0';}
+        return false;
+      }
+      textarea.value=hasil.text;
+      textarea.dataset.deskripsiGenerated=hasil.text;
+      textarea.dataset.deskripsiManual='0';
+      return true;
+    }
+    function inisialisasiDeskripsiKokurikuler() {
+      document.querySelectorAll('#tbl-nilai-koko tr[data-nisn]').forEach(tr=>{
+        const textarea=tr.querySelector('.val-deskripsi-koko');
+        if(!textarea)return;
+        const isi=String(textarea.value||'').trim();
+        const hasil=buatDeskripsiKokurikulerOtomatis(tr);
+        if(!isi){textarea.dataset.deskripsiManual='0';perbaruiDeskripsiKokurikulerOtomatis(tr,true);}
+        else if(hasil.ready&&isi===hasil.text){textarea.dataset.deskripsiGenerated=hasil.text;textarea.dataset.deskripsiManual='0';}
+        else{textarea.dataset.deskripsiGenerated='';textarea.dataset.deskripsiManual='1';}
+      });
+    }
+    async function generateDeskripsiKokurikulerSemua() {
+      const rows=Array.from(document.querySelectorAll('#tbl-nilai-koko tr[data-nisn]'));
+      if(!rows.length)return showToast('Pilih kelompok dan kegiatan kokurikuler terlebih dahulu.',true);
+      const ready=rows.filter(tr=>buatDeskripsiKokurikulerOtomatis(tr).ready);
+      if(!ready.length)return showToast('Pilih tingkat capaian seluruh subdimensi terlebih dahulu agar deskripsi dapat dibuat.',true);
+      const manual=ready.filter(tr=>{const el=tr.querySelector('.val-deskripsi-koko');return el&&String(el.value||'').trim()&&(el.dataset.deskripsiManual==='1'||String(el.value||'').trim()!==String(el.dataset.deskripsiGenerated||'').trim());}).length;
+      if(manual&&!await appConfirm('Ada '+manual+' deskripsi yang sudah disunting. Generate akan mengganti deskripsi tersebut dengan hasil otomatis. Lanjutkan?',{title:'Generate Deskripsi Kokurikuler'}))return;
+      let done=0;ready.forEach(tr=>{if(perbaruiDeskripsiKokurikulerOtomatis(tr,true))done++;});
+      showToast(done+' deskripsi Kokurikuler berhasil dibuat. Periksa dan sunting sebelum menyimpan.',false);
     }
 
     function tandaiCatatanProsesManual(textarea) {
@@ -5478,17 +5615,37 @@
         target.className = 'subdim-descriptor text-[11px] leading-4 mt-2 text-slate-600 whitespace-normal';
       }
       perbaruiCatatanProsesOtomatisKoko(select.closest('tr'), false);
+      perbaruiDeskripsiKokurikulerOtomatis(select.closest('tr'), false);
     }
 
-    function terapkanFilterKelompokP5() {
+    function terapkanFilterKegiatanKoko() {
+      const selected=document.getElementById('input-kegiatan-koko')?.value||'';
+      terapkanFilterKelompokP5(selected);
+    }
+
+    function terapkanFilterKelompokP5(pilihKegiatan = '') {
       const id = document.getElementById('input-kelompok-p5')?.value || '';
       const groupRows = (state.db.kelompokProjek || []).filter(x => String(x.ID_Projek) === String(id));
       const g = groupRows[0];
       const hidden = document.getElementById('input-dimensi');
       const box = document.getElementById('input-dimensi-options');
       const t = document.getElementById('input-tema');
+      const activitySelect=document.getElementById('input-kegiatan-koko');
+      const activityName=document.getElementById('input-nama-kegiatan-koko');
+      const activityGoal=document.getElementById('input-tujuan-kegiatan-koko');
       const thead = document.getElementById('thead-nilai-koko');
       const tbody = document.getElementById('tbl-nilai-koko');
+      const priorActivity=String(pilihKegiatan||activitySelect?.value||'').trim();
+      const activities=(state.db.kegiatanKokurikuler||[]).filter(x=>String(x.ID_Projek)===String(id)&&String(x.Status||'Aktif').trim().toLowerCase()==='aktif');
+      if(activitySelect){
+        activitySelect.innerHTML=activities.length
+          ? '<option value="">-- Pilih Kegiatan --</option>'+activities.map(x=>`<option value="${escapeHtml(x.ID_Kegiatan)}">${escapeHtml(x.Nama_Kegiatan)}</option>`).join('')
+          : '<option value="">Kelompok lama: tanpa rincian kegiatan</option>';
+        if(priorActivity&&activities.some(x=>String(x.ID_Kegiatan)===priorActivity))activitySelect.value=priorActivity;
+      }
+      const selectedActivity=activities.find(x=>String(x.ID_Kegiatan)===String(activitySelect?.value||''))||null;
+      if(activityName)activityName.value=selectedActivity?String(selectedActivity.Nama_Kegiatan||''):'';
+      if(activityGoal)activityGoal.value=selectedActivity?String(selectedActivity.Tujuan_Akhir||''):'';
 
       const dimensi = [...new Set(groupRows.flatMap(x => String(x.Dimensi_P5 || '').split(';')
         .map(v => normalisasiDimensiProfilFront(v.trim()))
@@ -5497,10 +5654,10 @@
       if (hidden) hidden.value = dimensi.join('; ');
       if (t) t.value = g ? g.Tema_Projek : '';
 
-      const pemetaan = (state.db.pemetaanSubdimensiKoko || []).filter(x =>
-        String(x.ID_Projek) === String(id) &&
-        String(x.Status || 'Aktif').toLowerCase() !== 'nonaktif'
-      );
+      const allPemetaan=(state.db.pemetaanSubdimensiKoko||[]).filter(x=>String(x.ID_Projek)===String(id)&&String(x.Status||'Aktif').toLowerCase()!=='nonaktif');
+      const idKegiatanTerpilih=String(activitySelect?.value||'').trim();
+      const pemetaanSpesifik=allPemetaan.filter(x=>String(x.ID_Kegiatan||'').trim()===idKegiatanTerpilih&&idKegiatanTerpilih);
+      const pemetaan=pemetaanSpesifik.length?pemetaanSpesifik:allPemetaan.filter(x=>!String(x.ID_Kegiatan||'').trim());
       const subdimensi = [];
       dimensi.forEach(d => {
         const reference = ALUR_KOMPETENSI_SMP.find(x => x.Dimensi === d);
@@ -5515,13 +5672,14 @@
         box.innerHTML = !id
           ? '<span class="text-slate-400">Pilih kelompok untuk memuat dimensi dan subdimensi.</span>'
           : `<div class="flex flex-wrap gap-2">${dimensi.map(v => `<span class="inline-flex items-center rounded-full bg-blue-100 text-blue-800 px-3 py-1 font-semibold">${escapeHtml(v)}</span>`).join('')}</div>
-             <div class="text-xs text-slate-600 mt-2">${subdimensi.length} subdimensi dipetakan untuk penilaian.</div>`;
+             <div class="text-xs text-slate-600 mt-2">${subdimensi.length} subdimensi dipetakan untuk penilaian ${idKegiatanTerpilih?(pemetaanSpesifik.length?'pada kegiatan ini.':'(menggunakan pemetaan umum kelompok).'):'(pemetaan umum kelompok).'} </div>`;
       }
 
       if (!thead || !tbody) return;
       if (!id) {
         thead.innerHTML = '<tr><th class="py-4 px-4 text-center">No</th><th class="py-4 px-4">Nama Siswa</th><th class="py-4 px-4">Pilih kelompok untuk memuat kolom subdimensi</th></tr>';
         tbody.innerHTML = '<tr><td colspan="3" class="p-6 text-center text-slate-400">Silakan pilih kelompok kokurikuler terlebih dahulu.</td></tr>';
+        if(activityName)activityName.value=''; if(activityGoal)activityGoal.value='';
         return;
       }
 
@@ -5542,7 +5700,8 @@
         <th rowspan="2" class="py-3 px-3 text-center align-middle sticky left-0 bg-slate-100 z-10">No</th>
         <th rowspan="2" class="py-3 px-3 min-w-[190px] align-middle sticky left-10 bg-slate-100 z-10">Nama Siswa</th>
         ${byDimension.map(x => `<th colspan="${x.Subdimensi.length}" class="py-3 px-3 text-center border-l border-slate-200">${escapeHtml(x.Dimensi)}</th>`).join('')}
-        <th rowspan="2" class="py-3 px-3 min-w-[260px] align-middle">Catatan Proses (otomatis, dapat diedit)</th>
+        <th rowspan="2" class="py-3 px-3 min-w-[250px] align-middle">Catatan Proses Lama</th>
+        <th rowspan="2" class="py-3 px-3 min-w-[340px] align-middle">Deskripsi Kokurikuler (sesuai nama dan tujuan kegiatan)</th>
       </tr><tr>
         ${byDimension.map(x => x.Subdimensi.map(s => `<th class="py-2 px-3 min-w-[230px] border-l border-slate-200 text-center normal-case">${escapeHtml(s.Nama)}</th>`).join('')).join('')}
       </tr>`;
@@ -5551,7 +5710,8 @@
         (String(x.Tahun_Ajaran || '') === String(state.filter.ta || '') || !String(x.Tahun_Ajaran || '').trim()) &&
         (String(x.Semester || '') === String(state.filter.sm || '') || !String(x.Semester || '').trim()) &&
         String(x.Tema_Projek || '').trim() === String(g?.Tema_Projek || '').trim() &&
-        (!String(x.ID_Projek || '').trim() || String(x.ID_Projek) === String(id))
+        (!String(x.ID_Projek || '').trim() || String(x.ID_Projek) === String(id)) &&
+        (String(activitySelect?.value||'').trim() ? String(x.ID_Kegiatan||'').trim()===String(activitySelect.value).trim() : !String(x.ID_Kegiatan||'').trim())
       );
       tbody.innerHTML = students.map((s, i) => {
         const savedRows = periodeRows.filter(x => normalisasiNISNFront(x.NISN) === normalisasiNISNFront(s.NISN));
@@ -5563,6 +5723,7 @@
         const anyStructured = savedRows.some(x => parseCapaianSubdimensi(x.Capaian_Subdimensi_JSON).length);
         const note = savedRows.map(x => String(x.Catatan_Proses || (!x.Capaian_Subdimensi_JSON ? x.Deskripsi : '') || '').trim())
           .find(Boolean) || '';
+        const description = savedRows.map(x => String(x.Deskripsi_Kokurikuler || '').trim()).find(Boolean) || '';
         const cells = subdimensi.map(sub => {
           const saved = savedByDim.get(sub.Dimensi);
           const item = parseCapaianSubdimensi(saved && saved.Capaian_Subdimensi_JSON)
@@ -5586,18 +5747,21 @@
           <td class="p-3 text-center font-bold text-slate-500">${i+1}</td>
           <td class="p-3 font-bold text-slate-800 min-w-[190px]"><span class="nama-siswa-koko">${escapeHtml(s.Nama_Lengkap)}</span>${legacyNotice}</td>
           ${cells}
-          <td class="p-2 min-w-[260px]"><textarea class="val-catatan-proses w-full border border-slate-300 rounded-lg p-2 text-xs leading-5" rows="4" placeholder="Catatan proses akan dibuat otomatis setelah seluruh capaian dipilih. Guru dapat menyuntingnya." oninput="tandaiCatatanProsesManual(this)" data-catatan-generated="" data-catatan-manual="0">${escapeHtml(note)}</textarea><div class="text-[10px] text-slate-500 mt-1">Otomatis dari capaian · dapat diedit</div></td>
+          <td class="p-2 min-w-[250px]"><textarea class="val-catatan-proses w-full border border-slate-300 rounded-lg p-2 text-xs leading-5" rows="4" placeholder="Catatan proses lama (opsional)." oninput="tandaiCatatanProsesManual(this)" data-catatan-generated="" data-catatan-manual="0">${escapeHtml(note)}</textarea><div class="text-[10px] text-slate-500 mt-1">Kolom lama tetap dipertahankan untuk kompatibilitas data.</div></td>
+          <td class="p-2 min-w-[340px]"><textarea class="val-deskripsi-koko w-full border border-blue-200 rounded-lg p-2 text-xs leading-5" rows="5" placeholder="Deskripsi Kokurikuler dibuat dari nama kegiatan, tujuan akhir, dan capaian subdimensi." oninput="tandaiDeskripsiKokurikulerManual(this)" data-deskripsi-generated="" data-deskripsi-manual="0">${escapeHtml(description)}</textarea><div class="text-[10px] text-blue-700 mt-1">Deskripsi baru untuk rapor · otomatis dan dapat diedit</div></td>
         </tr>`;
-      }).join('') || `<tr><td colspan="${subdimensi.length+3}" class="p-6 text-center text-slate-400">Tidak ada anggota pada kelompok ini.</td></tr>`;
+      }).join('') || `<tr><td colspan="${subdimensi.length+4}" class="p-6 text-center text-slate-400">Tidak ada anggota pada kelompok ini.</td></tr>`;
       inisialisasiCatatanProsesKoko();
+      inisialisasiDeskripsiKokurikuler();
     }
 
     function lihatAlurPerkembanganKoko() {
       const id = document.getElementById('input-kelompok-p5')?.value || '';
-      const selected = (state.db.pemetaanSubdimensiKoko || []).filter(x =>
-        String(x.ID_Projek) === String(id) && String(x.Status || 'Aktif').toLowerCase() !== 'nonaktif'
-      );
-      if (!id || !selected.length) return showToast('Pilih kelompok yang sudah memiliki pemetaan subdimensi.', true);
+      const idKegiatan=String(document.getElementById('input-kegiatan-koko')?.value||'').trim();
+      const all=(state.db.pemetaanSubdimensiKoko||[]).filter(x=>String(x.ID_Projek)===String(id)&&String(x.Status||'Aktif').toLowerCase()!=='nonaktif');
+      const specific=all.filter(x=>String(x.ID_Kegiatan||'').trim()===idKegiatan&&idKegiatan);
+      const selected=specific.length?specific:all.filter(x=>!String(x.ID_Kegiatan||'').trim());
+      if (!id || !selected.length) return showToast('Pilih kelompok/kegiatan yang sudah memiliki pemetaan subdimensi.', true);
       const details = selected.map(x => ({
         Dimensi: normalisasiDimensiProfilFront(x.Dimensi_P5),
         Subdimensi: String(x.Subdimensi || '').trim(),
@@ -5795,11 +5959,17 @@
       } else if (tipe === 'Koko') {
         const idProjek = String(document.getElementById('input-kelompok-p5')?.value || '').trim();
         const t = String(document.getElementById('input-tema')?.value || '').trim();
+        const idKegiatan=String(document.getElementById('input-kegiatan-koko')?.value||'').trim();
+        const activity=(state.db.kegiatanKokurikuler||[]).find(x=>String(x.ID_Kegiatan)===idKegiatan&&String(x.ID_Projek)===idProjek&&String(x.Status||'Aktif').toLowerCase()==='aktif');
+        const availableActivities=(state.db.kegiatanKokurikuler||[]).filter(x=>String(x.ID_Projek)===idProjek&&String(x.Status||'Aktif').toLowerCase()==='aktif');
         if (!idProjek || !t) return showToast('Pilih kelompok kokurikuler terlebih dahulu.', true);
-        const mapping = (state.db.pemetaanSubdimensiKoko || []).filter(x =>
-          String(x.ID_Projek) === idProjek && String(x.Status || 'Aktif').toLowerCase() !== 'nonaktif'
-        );
-        if (!mapping.length) return showToast('Subdimensi kelompok belum dipetakan Admin.', true);
+        if(availableActivities.length&&!activity)return showToast('Pilih kegiatan Kokurikuler terlebih dahulu. Kelompok ini memiliki lebih dari satu kegiatan atau kegiatan aktif yang harus dipilih.',true);
+        const namaKegiatan=activity?String(activity.Nama_Kegiatan||'').trim():'';
+        const tujuanKegiatan=activity?String(activity.Tujuan_Akhir||'').trim():'';
+        const allMapping=(state.db.pemetaanSubdimensiKoko||[]).filter(x=>String(x.ID_Projek)===idProjek&&String(x.Status||'Aktif').toLowerCase()!=='nonaktif');
+        const mappingSpecific=allMapping.filter(x=>String(x.ID_Kegiatan||'').trim()===idKegiatan&&idKegiatan);
+        const mapping=mappingSpecific.length?mappingSpecific:allMapping.filter(x=>!String(x.ID_Kegiatan||'').trim());
+        if (!mapping.length) return showToast('Subdimensi untuk kegiatan ini belum dipetakan Admin. Buka Pemetaan Akademik → Pemetaan Subdimensi Kokurikuler.', true);
         const oldRows = state.db.nilaiKoko || [];
         let jumlahDipilih = 0;
         let siswaBelumLengkap = '';
@@ -5822,6 +5992,7 @@
         barisSiswa.forEach(tr => {
           const nisn = normalisasiNISNFront(tr.getAttribute('data-nisn'));
           const note = String(tr.querySelector('.val-catatan-proses')?.value || '').trim();
+          const descriptionKoko=String(tr.querySelector('.val-deskripsi-koko')?.value||'').trim();
           const dimensi = [...new Set(mapping.map(x => normalisasiDimensiProfilFront(x.Dimensi_P5)))];
           dimensi.forEach(d => {
             const selected = Array.from(tr.querySelectorAll('.val-subdim'))
@@ -5843,11 +6014,12 @@
               normalisasiDimensiProfilFront(x.Dimensi_P5) === d &&
               String(x.Tema_Projek || '').trim() === t &&
               (!String(x.ID_Projek || '').trim() || String(x.ID_Projek) === idProjek) &&
+              String(x.ID_Kegiatan||'').trim()===idKegiatan &&
               String(x.Tahun_Ajaran || '') === String(state.filter.ta || '') &&
               String(x.Semester || '') === String(state.filter.sm || '')
             );
             payload.push({
-              NISN:nisn, ID_Projek:idProjek, Dimensi_P5:d, Tema_Projek:t,
+              NISN:nisn, ID_Projek:idProjek, ID_Kegiatan:idKegiatan, Nama_Kegiatan:namaKegiatan, Tujuan_Akhir:tujuanKegiatan, Deskripsi_Kokurikuler:descriptionKoko, Dimensi_P5:d, Tema_Projek:t,
               Tahun_Ajaran:state.filter.ta, Semester:state.filter.sm,
               Capaian:capaianRingkas,
               Deskripsi:deskripsiOtomatis,
@@ -5859,7 +6031,7 @@
           });
         });
         if (!jumlahDipilih || payload.length === 0) return showToast('Belum ada capaian subdimensi yang valid untuk disimpan.', true);
-        keys = ['NISN', 'ID_Projek', 'Dimensi_P5', 'Tema_Projek', 'Tahun_Ajaran', 'Semester']; sheetName = 'NilaiKoko';
+        keys = ['NISN', 'ID_Projek', 'ID_Kegiatan', 'Dimensi_P5', 'Tema_Projek', 'Tahun_Ajaran', 'Semester']; sheetName = 'NilaiKoko';
       } else if (tipe === 'Ekstra') {
         const e = document.getElementById('input-ekskul').value; if(!e) return showToast("Nama Ekskul wajib diisi!", true);
         document.querySelectorAll('#tbl-nilai-ekstra tr[data-nisn]').forEach(tr => { if(tr.style.display !== 'none') payload.push({ NISN: tr.getAttribute('data-nisn'), Nama_Ekskul: e, Tahun_Ajaran: state.filter.ta, Semester: state.filter.sm, Predikat: tr.querySelector('.val-predikat').value, Deskripsi: tr.querySelector('.val-desc').value }); });
@@ -7363,10 +7535,17 @@ function renderCatatan(container) {
       const kelompokKoko = new Map();
       nKokoRaw.forEach(x => {
         const tema = String(x.Tema_Projek || '').trim() || 'Tanpa Tema';
-        if (!kelompokKoko.has(tema)) {
-          kelompokKoko.set(tema, {Tema_Projek:tema, Dimensi:[], Capaian:'', Deskripsi:'', _Rincian:[], _Catatan:[], _CapaianLama:[]});
+        const projectId=String(x.ID_Projek||'').trim();
+        const activityId=String(x.ID_Kegiatan||'').trim();
+        const key=[projectId||'legacy',activityId||'legacy',tema].join('¦');
+        if (!kelompokKoko.has(key)) {
+          kelompokKoko.set(key, {ID_Projek:projectId,ID_Kegiatan:activityId,Nama_Kegiatan:String(x.Nama_Kegiatan||'').trim(),Tujuan_Akhir:String(x.Tujuan_Akhir||'').trim(),Tema_Projek:tema, Dimensi:[], Capaian:'', Deskripsi:'', _Rincian:[], _Catatan:[], _DeskripsiKokurikuler:[], _CapaianLama:[]});
         }
-        const item = kelompokKoko.get(tema);
+        const item = kelompokKoko.get(key);
+        if(!item.Nama_Kegiatan&&String(x.Nama_Kegiatan||'').trim())item.Nama_Kegiatan=String(x.Nama_Kegiatan).trim();
+        if(!item.Tujuan_Akhir&&String(x.Tujuan_Akhir||'').trim())item.Tujuan_Akhir=String(x.Tujuan_Akhir).trim();
+        const deskripsiBaru=String(x.Deskripsi_Kokurikuler||'').trim();
+        if(deskripsiBaru&&!item._DeskripsiKokurikuler.includes(deskripsiBaru))item._DeskripsiKokurikuler.push(deskripsiBaru);
         const dimensi = normalisasiDimensiProfilFront(x.Dimensi_P5);
         if (dimensi && !item.Dimensi.includes(dimensi)) item.Dimensi.push(dimensi);
 
@@ -7474,8 +7653,12 @@ function renderCatatan(container) {
           ? `Catatan proses: ${[...new Set(catatanTampil)].join('; ')}`
           : '';
 
-        item.Deskripsi = [detail, notes].filter(Boolean).join('\n');
-        delete item._Rincian; delete item._Catatan; delete item._CapaianLama;
+        // Deskripsi Kokurikuler baru menjadi prioritas rapor. Jika belum ada,
+        // tetap gunakan susunan capaian dan Catatan_Proses dari data lama.
+        item.Deskripsi = item._DeskripsiKokurikuler.length
+          ? item._DeskripsiKokurikuler.join('\n')
+          : [detail, notes].filter(Boolean).join('\n');
+        delete item._Rincian; delete item._Catatan; delete item._DeskripsiKokurikuler; delete item._CapaianLama;
         return item;
       });
       const nEkstra = (printDb.nilaiEkstra || []).filter(x =>
@@ -7640,7 +7823,7 @@ function renderCatatan(container) {
               <thead>
                 <tr>
                   <th style="width: 5%; text-align: center;">No</th>
-                  <th style="width: 30%;">Dimensi & Tema Projek</th>
+                  <th style="width: 30%;">Kegiatan & Dimensi Profil Lulusan</th>
                   <th style="width: 15%; text-align: center;">Capaian</th>
                   <th style="width: 50%;">Deskripsi / Catatan Proses</th>
                 </tr>
@@ -7649,9 +7832,12 @@ function renderCatatan(container) {
                 ${nKoko.length > 0 ? nKoko.map((n, i) => `<tr>
                   <td style="text-align:center; vertical-align:top;">${i + 1}</td>
                   <td style="vertical-align:top;">
-                    <b>${n.Dimensi.map(d => escapeHtml(d)).join('<br>')}</b>
+                    <b>${escapeHtml(n.Nama_Kegiatan || n.Tema_Projek || 'Kegiatan Kokurikuler')}</b>
                     <br>
                     <span style="font-size:10pt;">Tema: ${escapeHtml(n.Tema_Projek)}</span>
+                    <br>
+                    <span style="font-size:9.5pt;">Dimensi: ${n.Dimensi.map(d => escapeHtml(d)).join(', ')}</span>
+                    ${n.Tujuan_Akhir ? `<br><span style="font-size:9pt;">Tujuan: ${escapeHtml(n.Tujuan_Akhir)}</span>` : ''}
                   </td>
                   <td style="text-align:center; font-weight:bold; vertical-align:top;">${escapeHtml(n.Capaian || '-')}</td>
                   <td style="text-align:justify; vertical-align:top;">${escapeHtml(n.Deskripsi || '-').replace(/\n/g, '<br>')}</td>
